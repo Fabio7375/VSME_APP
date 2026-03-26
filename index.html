@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VSME – Rendicontazione di Sostenibilità</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -195,6 +197,29 @@ textarea.fi{resize:vertical;min-height:72px}
 .toast.ok{border-left:3px solid var(--green)}
 .toast.err{border-left:3px solid var(--red)}
 @media(max-width:860px){.sidebar{display:none}.g3,.g4{grid-template-columns:1fr 1fr}}
+
+/* ── Rischio Territoriale ──────────────────────────────── */
+#risk-map{height:380px;border-radius:var(--rs);overflow:hidden;border:1px solid var(--bd);margin-bottom:14px}
+.risk-card{border-radius:var(--rs);padding:14px 16px;border:1px solid var(--bd);position:relative;overflow:hidden}
+.risk-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--risk-col,var(--teal))}
+.risk-card-ttl{font-size:10px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.risk-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:4px}
+.risk-note{font-size:11px;color:var(--txt-m);line-height:1.5;margin-top:4px}
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.risk-grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.natura-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--teal-pale);border:1px solid var(--teal-bd);border-radius:var(--rx);margin-bottom:5px;font-size:12px}
+.natura-code{font-family:'DM Mono',monospace;font-weight:700;color:var(--navy);font-size:11px;flex-shrink:0}
+.risk-loading{display:flex;align-items:center;gap:10px;padding:20px;font-size:13px;color:var(--txt-m)}
+.risk-spinner{width:20px;height:20px;border:2px solid var(--bd);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.risk-source{font-size:10px;color:var(--txt-l);margin-top:6px;font-style:italic}
+.risk-autofill-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:rgba(13,122,110,.06);border:1px solid var(--teal-bd);border-radius:var(--rx);margin-top:8px}
+.risk-af-btn{background:var(--teal);color:#fff;border:none;border-radius:5px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.risk-af-btn:hover{background:var(--teal-l)}
+.risk-af-btn.grey{background:var(--txt-l)}
+.wms-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:10px}
+.wms-item{display:flex;align-items:center;gap:4px}
+.wms-swatch{width:12px;height:12px;border-radius:2px;flex-shrink:0}
 @media print{
   .app-bar,.sidebar,.btn,.btn-dash,.btn-teal,.btn-ghost,.btn-gold,
   .bar-acts,button,.del,.tgl,.fc-panel button,
@@ -273,6 +298,11 @@ textarea.fi{resize:vertical;min-height:72px}
     <div class="sb-ico" style="background:rgba(13,122,110,.18)">🏢</div>
     <div class="sb-lbl"><div class="sb-name">B1 – Criteri &amp; Impresa</div><div class="sb-sub">NACE, sedi, filiali</div></div>
     <span class="sb-badge empty" id="badge-b1">–</span>
+  </div>
+  <div class="sb-item" onclick="nav('rischio')" id="nav-rischio">
+    <div class="sb-ico" style="background:rgba(231,76,60,.18)">🗺️</div>
+    <div class="sb-lbl"><div class="sb-name">Rischio Territoriale</div><div class="sb-sub">Geocodifica · ISPRA · Natura 2000</div></div>
+    <span class="sb-badge empty" id="badge-rischio">–</span>
   </div>
   <div class="sb-item" onclick="nav('b2')" id="nav-b2">
     <div class="sb-ico" style="background:rgba(39,174,96,.18)">🌿</div>
@@ -579,6 +609,156 @@ textarea.fi{resize:vertical;min-height:72px}
 </div>
 
 
+<!-- ===== RISCHIO TERRITORIALE ===== -->
+<div id="page-rischio" class="page">
+  <div class="phdr">
+    <div class="pref">🗺️ Geocodifica · ISPRA · EEA · WRI</div>
+    <h2>Analisi Rischio Territoriale</h2>
+    <p>Inserisci l'indirizzo del sito operativo italiano → geocodifica automatica → analisi rischio idrogeologico (ISPRA IdroGEO), aree Natura 2000 (EEA), stress idrico (WRI Aqueduct) → auto-compilazione B5, B6, C4.</p>
+  </div>
+
+  <!-- Input indirizzo -->
+  <div class="card open" style="margin-bottom:14px">
+    <div class="card-body" style="display:block">
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:flex-end">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:5px">📍 Indirizzo completo del sito (solo Italia)</label>
+          <input class="fi" id="risk-addr-input" type="text"
+            placeholder="es. Via Verdi 10, Verona VR oppure Viale Palladio 42, 37138 Verona"
+            style="font-size:13px"
+            onkeydown="if(event.key==='Enter')geoAnalyze()">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:5px">Raggio ricerca Natura 2000</label>
+          <select class="fi" id="risk-radius" style="font-size:12px;height:38px;width:130px">
+            <option value="2000">2 km</option>
+            <option value="5000" selected>5 km (VSME std.)</option>
+            <option value="10000">10 km</option>
+          </select>
+        </div>
+        <button onclick="geoAnalyze()" id="risk-btn"
+          style="background:var(--navy);color:#fff;border:none;border-radius:var(--rx);padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;height:38px;display:flex;align-items:center;gap:7px">
+          🔍 Analizza
+        </button>
+      </div>
+      <div id="risk-addr-result" style="font-size:11px;color:var(--teal);margin-top:6px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="risk-loading" style="display:none" class="card">
+    <div class="card-body" style="display:block">
+      <div class="risk-loading">
+        <div class="risk-spinner"></div>
+        <span id="risk-loading-msg">Geocodifica indirizzo...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risultati -->
+  <div id="risk-results" style="display:none">
+
+    <!-- Mappa Leaflet -->
+    <div class="card open" style="margin-bottom:14px">
+      <div class="card-hdr" onclick="toggleCard(this)">
+        <div class="card-ico" style="background:rgba(231,76,60,.12)">🗺️</div>
+        <div class="card-ttls">
+          <div class="card-ttl">Mappa Rischio — <span id="risk-map-title" style="color:var(--teal)"></span></div>
+          <div class="card-sub">OpenStreetMap · overlay ISPRA PAI · Natura 2000 EEA</div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body" style="padding:12px">
+        <div id="risk-map"></div>
+        <div class="wms-legend">
+          <span style="font-size:10px;font-weight:700;color:var(--txt-m)">Layer attivi:</span>
+          <div class="wms-item"><div class="wms-swatch" style="background:#b22222;opacity:.6"></div>PAI Frane (ISPRA)</div>
+          <div class="wms-item"><div class="wms-swatch" style="background:#1e90ff;opacity:.6"></div>PAI Alluvioni (ISPRA)</div>
+          <div class="wms-item"><div class="wms-swatch" style="background:#228b22;opacity:.6"></div>Natura 2000 (EEA)</div>
+          <div class="wms-item"><div class="wms-swatch" style="background:#ff4500"></div>Sito analizzato</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schede rischio -->
+    <div class="risk-grid-4">
+      <!-- ISPRA Frane -->
+      <div class="risk-card" id="rc-frane" style="--risk-col:#b22222">
+        <div class="risk-card-ttl">🏔️ Rischio Frana</div>
+        <div id="rc-frane-badge" class="risk-badge">–</div>
+        <div id="rc-frane-detail" class="risk-note">–</div>
+        <div class="risk-source">Fonte: ISPRA IdroGEO · PAI</div>
+      </div>
+      <!-- ISPRA Alluvioni -->
+      <div class="risk-card" id="rc-flood" style="--risk-col:#1e90ff">
+        <div class="risk-card-ttl">🌊 Rischio Alluvione</div>
+        <div id="rc-flood-badge" class="risk-badge">–</div>
+        <div id="rc-flood-detail" class="risk-note">–</div>
+        <div class="risk-source">Fonte: ISPRA IdroGEO · PAI</div>
+      </div>
+      <!-- Natura 2000 -->
+      <div class="risk-card" id="rc-natura" style="--risk-col:#228b22">
+        <div class="risk-card-ttl">🌿 Natura 2000</div>
+        <div id="rc-natura-badge" class="risk-badge">–</div>
+        <div id="rc-natura-list"></div>
+        <div class="risk-source">Fonte: EEA DISCOMAP 2021</div>
+      </div>
+      <!-- Stress Idrico -->
+      <div class="risk-card" id="rc-water" style="--risk-col:#0d7a6e">
+        <div class="risk-card-ttl">💧 Stress Idrico</div>
+        <div id="rc-water-badge" class="risk-badge">–</div>
+        <div id="rc-water-detail" class="risk-note">–</div>
+        <div class="risk-source">Fonte: WRI Aqueduct 2023 · dati regione</div>
+      </div>
+    </div>
+
+    <!-- Dettagli ISPRA -->
+    <div class="card" id="rc-ispra-detail-card" style="margin-bottom:14px;display:none">
+      <div class="card-hdr" onclick="toggleCard(this)">
+        <div class="card-ico" style="background:rgba(178,34,34,.1)">📋</div>
+        <div class="card-ttls"><div class="card-ttl">Dettaglio ISPRA per Comune</div><div class="card-sub">Dati PAI ufficiali da IdroGEO</div></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body" id="rc-ispra-detail-body"></div>
+    </div>
+
+    <!-- Auto-fill VSME -->
+    <div class="card open" style="margin-bottom:14px">
+      <div class="card-body" style="display:block;padding:14px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">⚡ Compilazione automatica VSME da risultati analisi</div>
+        <div class="risk-autofill-bar">
+          <span style="font-size:12px;font-weight:700;color:var(--teal);align-self:center">Auto-fill →</span>
+          <button class="risk-af-btn" onclick="riskFillB5()">🌿 B5 Biodiversità</button>
+          <button class="risk-af-btn" onclick="riskFillB6()">💧 B6 Stress idrico</button>
+          <button class="risk-af-btn" onclick="riskFillC4()">🌊 C4 Rischi Climatici</button>
+          <button class="risk-af-btn" style="background:var(--navy)" onclick="riskFillAll()">✨ Compila tutto</button>
+        </div>
+        <div id="risk-fill-log" style="font-size:11px;color:var(--txt-m);margin-top:8px;line-height:1.7"></div>
+      </div>
+    </div>
+
+    <!-- Metodologia -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hdr" onclick="toggleCard(this)">
+        <div class="card-ico" style="background:rgba(41,128,185,.1)">📐</div>
+        <div class="card-ttls"><div class="card-ttl">Metodologia e Fonti</div></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div style="font-size:12px;color:var(--txt-m);line-height:1.7;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><b style="color:var(--navy)">Geocodifica</b><br>Nominatim / OpenStreetMap — licenza ODbL. Precisione: indirizzo stradale. Solo territorio italiano.</div>
+          <div><b style="color:var(--navy)">Rischio idrogeologico</b><br>ISPRA IdroGEO / Piano Assetto Idrogeologico (PAI). Classi P1 (moderato) → P4 (molto elevato) per frane; P1 → P3 per alluvioni.</div>
+          <div><b style="color:var(--navy)">Biodiversità / Natura 2000</b><br>EEA DISCOMAP 2021 — SIC (Siti Interesse Comunitario), ZPS (Zone Protezione Speciale), ZSC (Zone Speciale Conservazione). Raggio ricerca configurabile.</div>
+          <div><b style="color:var(--navy)">Stress idrico</b><br>WRI Aqueduct 2023 Baseline Water Stress — dati aggregati per regione italiana. Scala 1-5: Basso → Estremamente Alto.</div>
+        </div>
+        <div style="margin-top:10px;padding:8px 12px;background:#fff8f0;border:1px solid #fde8c8;border-radius:6px;font-size:11px;color:var(--orange)">
+          ⚠ I dati sono forniti da API pubbliche e possono non riflettere condizioni specifiche di particella o microprogetto. Per valutazione tecnica puntuale consultare le autorità competenti (Autorità di Bacino, ARPA regionale, Comune).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ===== B2 ===== -->
 <div id="page-b2" class="page">
   <div class="phdr"><div class="pref">📌 §§ 26,27,28 | #B2 26,27,28</div><h2>B2 – Pratiche, Politiche e Iniziative Future per la Transizione</h2>
@@ -875,6 +1055,7 @@ textarea.fi{resize:vertical;min-height:72px}
     <div class="card-body">
       <div class="dp"><div class="dp-head"><span class="dp-ref">#B5 33</span><span class="dp-name">L'impresa ha siti ubicati all'interno o in prossimità di un'area sensibile per biodiversità?</span><div class="dp-bads"><span class="bA">A</span></div></div>
         <div class="tgl-row"><span class="tgl-lbl">Sì – uno o più siti in aree sensibili per biodiversità</span><label class="tgl"><input type="checkbox" id="f_has_biodiv" onchange="sv('has_biodiv',this.checked);showEl('biodiv_wrap',this.checked);calcBiodivCount()"><span class="tgl-sl"></span></label></div>
+        <button class="btn-dash" onclick="nav('rischio')" style="margin-top:6px;border-color:var(--green);color:var(--green)">🗺️ Verifica automatica Natura 2000 → Analisi Rischio Territoriale</button>
       </div>
       <div id="biodiv_wrap" style="display:none">
         <div class="dp"><div class="dp-head"><span class="dp-ref">#B5 33</span><span class="dp-name">Numero siti posseduti/locazione/gestiti all'interno o in prossimità di area sensibile</span><div class="dp-bads"><span class="bA">A</span></div></div>
@@ -1238,6 +1419,10 @@ textarea.fi{resize:vertical;min-height:72px}
 <div id="page-c4" class="page">
   <div class="phdr"><div class="pref">📌 § 57 | #C4</div><h2>C4 – Rischi Climatici</h2></div>
   <div class="card open"><div class="card-body" style="display:block">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:9px 12px;background:rgba(231,76,60,.07);border:1px solid rgba(231,76,60,.25);border-radius:var(--rx)">
+      <span style="font-size:12px;color:var(--red);font-weight:600">💡 Compila automaticamente i rischi fisici usando l'analisi territoriale:</span>
+      <button class="btn-dash" onclick="nav('rischio')" style="margin-top:0;border-color:var(--red);color:var(--red);padding:5px 12px;font-size:11px">🗺️ Vai ad Analisi Rischio Territoriale</button>
+    </div>
     <div class="dp"><div class="dp-head"><span class="dp-ref">#C4 57</span><span class="dp-name">Analisi esposizione rischi climatici fisici e di transizione</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c4_overview" rows="4" placeholder="Approccio metodologico per identificare e valutare i rischi climatici fisici (acuti/cronici) e di transizione..." oninput="sv('c4_overview',this.value);upProg('c4')"></textarea></div>
     <div class="tbl-wrap" style="margin-top:10px"><table class="dtbl"><thead><tr><th>#</th><th>Descrizione rischio</th><th>Tipo</th><th>Orizzonte</th><th>Probabilità</th><th>Impatto</th><th>Misure adattamento</th><th></th></tr></thead><tbody id="tbody-climate"></tbody></table></div>
     <button class="btn-dash" onclick="addClimateRow()">+ Aggiungi rischio climatico</button>
@@ -1854,6 +2039,7 @@ function restoreFields() {
     setTimeout(updateB1BasisDisplay, 100);
   }
   setTimeout(restoreNACEfields, 120);
+  setTimeout(restoreRiskAnalysis, 150);
   buildB2(true);
   // restore conditional shows
   const shows = {
@@ -1937,6 +2123,7 @@ function getPct(sec) {
 }
 const SECTIONS = [
   {id:'info',n:'Informazioni Relazione',ico:'📋',req:true},
+  {id:'rischio',n:'Rischio Territoriale',ico:'🗺️',req:false},
   {id:'b1',n:'B1 – Criteri & Impresa',ico:'🏢',req:true},
   {id:'b2',n:'B2 – Pratiche & Politiche',ico:'🌿',req:true},
   {id:'b3',n:'B3 – Energia & GHG',ico:'⚡',req:true},
@@ -3648,6 +3835,527 @@ function updateAll() {
 }
 
 // ═══ EXPORT JSON ═══
+
+
+// ═══════════════════════════════════════════════════════════
+// ANALISI RISCHIO TERRITORIALE ITALIANO
+// APIs: Nominatim OSM · ISPRA IdroGEO WFS · EEA DISCOMAP
+//       Leaflet 1.9.4 · WRI Aqueduct 2023 (embedded per regione)
+// ═══════════════════════════════════════════════════════════
+
+// ── Stress idrico per regione [WRI Aqueduct 2023 Baseline] ──
+// Scala: 1=Basso · 2=Basso-Medio · 3=Medio-Alto · 4=Alto · 5=Estremamente Alto
+const WATER_STRESS_REG = {
+  "Valle d'Aosta":        {l:1, label:'Basso',              col:'#27ae60', bg:'#edf9f2'},
+  'Piemonte':             {l:2, label:'Basso-Medio',         col:'#2ecc71', bg:'#edf9f2'},
+  'Liguria':              {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Lombardia':            {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Trentino-Alto Adige':  {l:1, label:'Basso',              col:'#27ae60', bg:'#edf9f2'},
+  'Trentino Alto Adige':  {l:1, label:'Basso',              col:'#27ae60', bg:'#edf9f2'},
+  'Veneto':               {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Friuli-Venezia Giulia':{l:2, label:'Basso-Medio',         col:'#2ecc71', bg:'#edf9f2'},
+  'Friuli Venezia Giulia':{l:2, label:'Basso-Medio',         col:'#2ecc71', bg:'#edf9f2'},
+  'Emilia-Romagna':       {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Emilia Romagna':       {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Toscana':              {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Marche':               {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Umbria':               {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Lazio':                {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Abruzzo':              {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Molise':               {l:3, label:'Medio-Alto',          col:'#f39c12', bg:'#fef6ee'},
+  'Campania':             {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Puglia':               {l:5, label:'Estremamente Alto',   col:'#8e44ad', bg:'#f5f0ff'},
+  'Basilicata':           {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Calabria':             {l:4, label:'Alto',               col:'#e74c3c', bg:'#fdf2f1'},
+  'Sicilia':              {l:5, label:'Estremamente Alto',   col:'#8e44ad', bg:'#f5f0ff'},
+  'Sardegna':             {l:5, label:'Estremamente Alto',   col:'#8e44ad', bg:'#f5f0ff'},
+};
+
+// ── Stato analisi corrente ──────────────────────────────────
+let riskData = {
+  lat: null, lon: null,
+  comune: '', provincia: '', regione: '',
+  frane: null, alluvioni: null,
+  natura2000: [],
+  waterStress: null,
+  analyzed: false,
+};
+let riskMap = null;
+
+// ── Entry point ────────────────────────────────────────────
+async function geoAnalyze() {
+  const addr = document.getElementById('risk-addr-input')?.value?.trim();
+  if (!addr) { toast('Inserisci un indirizzo italiano', 'err'); return; }
+
+  // reset stato
+  riskData = { lat:null,lon:null,comune:'',provincia:'',regione:'',frane:null,alluvioni:null,natura2000:[],waterStress:null,analyzed:false };
+  showRiskLoading(true, 'Geocodifica indirizzo...');
+  document.getElementById('risk-results').style.display = 'none';
+
+  try {
+    // ── 1. Geocodifica Nominatim ───────────────────────────
+    const geo = await geocodeIT(addr);
+    if (!geo) throw new Error('Indirizzo non trovato. Prova con cap, via e città (es. Via Roma 1, 37122 Verona VR).');
+
+    riskData.lat      = parseFloat(geo.lat);
+    riskData.lon      = parseFloat(geo.lon);
+    riskData.comune   = geo.address?.city || geo.address?.town || geo.address?.village || geo.address?.municipality || '';
+    riskData.provincia= geo.address?.county || geo.address?.state_district || '';
+    riskData.regione  = normalizeRegione(geo.address?.state || '');
+
+    const addrDisp = geo.display_name;
+    const addrEl = document.getElementById('risk-addr-result');
+    if(addrEl) { addrEl.style.display='block'; addrEl.textContent='✓ ' + addrDisp; }
+
+    setRiskLoading('Inizializzazione mappa...');
+    initRiskMap(riskData.lat, riskData.lon);
+
+    document.getElementById('risk-map-title').textContent =
+      riskData.comune + (riskData.provincia?' ('+riskData.provincia+')':'') + ' — ' + riskData.regione;
+
+    // ── 2. ISPRA IdroGEO (parallelo con N2000) ────────────
+    setRiskLoading('Recupero dati ISPRA IdroGEO...');
+    const [ispr, n2k] = await Promise.allSettled([
+      fetchISPRA(riskData.lat, riskData.lon, riskData.comune),
+      fetchNatura2000(riskData.lat, riskData.lon),
+    ]);
+
+    // ISPRA result
+    if (ispr.status === 'fulfilled' && ispr.value) {
+      riskData.frane     = ispr.value.frane;
+      riskData.alluvioni = ispr.value.alluvioni;
+    }
+
+    // Natura 2000 result
+    if (n2k.status === 'fulfilled') {
+      riskData.natura2000 = n2k.value || [];
+    }
+
+    // ── 3. Stress idrico (embedded) ───────────────────────
+    riskData.waterStress = WATER_STRESS_REG[riskData.regione] || null;
+
+    // ── 4. Render risultati ───────────────────────────────
+    riskData.analyzed = true;
+    renderRiskCards();
+    showRiskLoading(false);
+    document.getElementById('risk-results').style.display = 'block';
+
+    // aggiorna badge sidebar
+    const badge = document.getElementById('badge-rischio');
+    if(badge) { badge.textContent='✓'; badge.className='sb-badge done'; }
+
+    // salva coordinate per auto-fill
+    sv('risk_lat', riskData.lat);
+    sv('risk_lon', riskData.lon);
+    sv('risk_comune', riskData.comune);
+    sv('risk_regione', riskData.regione);
+    sv('risk_analyzed', true);
+
+    toast('Analisi completata per '+riskData.comune, 'ok');
+
+  } catch(err) {
+    showRiskLoading(false);
+    toast('Errore analisi: '+err.message, 'err');
+    console.error('geoAnalyze error:', err);
+  }
+}
+
+// ── Nominatim geocoding ────────────────────────────────────
+async function geocodeIT(address) {
+  const url = 'https://nominatim.openstreetmap.org/search?' +
+    new URLSearchParams({
+      q: address, format: 'json', countrycodes: 'it',
+      limit: 1, addressdetails: 1,
+    });
+  const r = await fetch(url, {headers:{'Accept-Language':'it','User-Agent':'VSME-BDZ-App/2.0'}});
+  if (!r.ok) throw new Error('Nominatim non raggiungibile');
+  const data = await r.json();
+  return data[0] || null;
+}
+
+// ── Normalizza nome regione ────────────────────────────────
+function normalizeRegione(raw) {
+  if (!raw) return '';
+  const map = {
+    'Apulia':'Puglia','Sicily':'Sicilia','Sardinia':'Sardegna',
+    'Tuscany':'Toscana','Piedmont':'Piemonte','Lombardy':'Lombardia',
+    'Venice':'Veneto','Calabria':'Calabria',
+  };
+  return map[raw] || raw;
+}
+
+// ── ISPRA IdroGEO API ──────────────────────────────────────
+async function fetchISPRA(lat, lon, comune) {
+  // Prova 1: WFS GeoServer ISPRA per PAI per punto
+  try {
+    const wfsUrl = 'https://wms.isprambiente.it/geoserver/IdroGEO/ows?' +
+      new URLSearchParams({
+        service: 'WFS', version: '1.0.0', request: 'GetFeature',
+        typeName: 'IdroGEO:idc_comuni_r',
+        outputFormat: 'application/json',
+        maxFeatures: 1,
+        CQL_FILTER: `INTERSECTS(geom,POINT(${lon} ${lat}))`,
+      });
+    const r = await fetch(wfsUrl, {signal: AbortSignal.timeout(8000)});
+    if (r.ok) {
+      const data = await r.json();
+      const feat = data.features?.[0]?.properties;
+      if (feat) return parseISPRAfeature(feat);
+    }
+  } catch(e) { /* continua */ }
+
+  // Prova 2: API REST IdroGEO per nome comune
+  try {
+    const apiUrl = `https://idrogeo.isprambiente.it/api/idc/comune?denominazione=${encodeURIComponent(comune)}`;
+    const r = await fetch(apiUrl, {signal: AbortSignal.timeout(8000)});
+    if (r.ok) {
+      const data = await r.json();
+      const item = Array.isArray(data) ? data[0] : data;
+      if (item) return parseISPRAapi(item);
+    }
+  } catch(e) { /* continua */ }
+
+  // Fallback: dati non disponibili (mostra link)
+  return {
+    frane:    { classe:'N/D', label:'Dati non disponibili', col:'#95a5a6', bg:'#f8f9fa', note:'API ISPRA non raggiungibile in questo momento. Consulta direttamente: https://idrogeo.isprambiente.it' },
+    alluvioni:{ classe:'N/D', label:'Dati non disponibili', col:'#95a5a6', bg:'#f8f9fa', note:'Consulta: https://idrogeo.isprambiente.it/app/#/comune' },
+  };
+}
+
+// Mappa classi PAI ISPRA → label human-readable
+const PAI_FRANE = {
+  'P1': {label:'Moderata (P1)', col:'#f39c12', bg:'#fef6ee'},
+  'P2': {label:'Media (P2)',    col:'#e67e22', bg:'#fef3ec'},
+  'P3': {label:'Elevata (P3)', col:'#e74c3c', bg:'#fdf2f1'},
+  'P4': {label:'Molto elevata (P4)', col:'#8e44ad', bg:'#f5f0ff'},
+  'AA': {label:'Attenzione',   col:'#f39c12', bg:'#fef6ee'},
+  'EE': {label:'Alta attenzione', col:'#e67e22', bg:'#fef3ec'},
+  'NESSUNA': {label:'Nessuna pericolosità rilevata', col:'#27ae60', bg:'#edf9f2'},
+};
+const PAI_ALLUVIONI = {
+  'P1': {label:'Bassa probabilità (P1 / scarso freq.)', col:'#3498db', bg:'#eaf4fb'},
+  'P2': {label:'Media probabilità (P2)',               col:'#2980b9', bg:'#d6eaf8'},
+  'P3': {label:'Alta probabilità (P3 / freq.)',        col:'#1a6fa8', bg:'#cce0f5'},
+  'NESSUNA': {label:'Nessuna pericolosità rilevata',   col:'#27ae60', bg:'#edf9f2'},
+};
+
+function parseISPRAfeature(p) {
+  const fCl = p.pf_max || p.classe_frana || 'NESSUNA';
+  const aCl = p.pa_max || p.classe_alluvione || 'NESSUNA';
+  return {
+    frane:    { ...(PAI_FRANE[fCl]||PAI_FRANE.NESSUNA), classe:fCl, note:'Comune: '+(p.denominazione||'')+ ' · Superficie P3+P4: '+(p.sup_frane_p3p4||'n/d')+' ha' },
+    alluvioni:{ ...(PAI_ALLUVIONI[aCl]||PAI_ALLUVIONI.NESSUNA), classe:aCl, note:'Sup. alluvionabile: '+(p.sup_alluvioni||'n/d')+' ha' },
+    raw: p,
+  };
+}
+
+function parseISPRAapi(item) {
+  const fCl = item.pericolo_frane || item.classe_frana || item.frane_max || 'NESSUNA';
+  const aCl = item.pericolo_alluvioni || item.classe_alluvione || item.alluvioni_max || 'NESSUNA';
+  const normF = fCl.toString().toUpperCase().replace('NESSUNO','NESSUNA').replace('NESSUN','NESSUNA');
+  const normA = aCl.toString().toUpperCase().replace('NESSUNO','NESSUNA').replace('NESSUN','NESSUNA');
+  return {
+    frane:    { ...(PAI_FRANE[normF]||PAI_FRANE.NESSUNA), classe:normF, note:'Dato comunale ISPRA IdroGEO' },
+    alluvioni:{ ...(PAI_ALLUVIONI[normA]||PAI_ALLUVIONI.NESSUNA), classe:normA, note:'Dato comunale ISPRA IdroGEO' },
+    raw: item,
+  };
+}
+
+// ── EEA Natura 2000 ────────────────────────────────────────
+async function fetchNatura2000(lat, lon) {
+  const radius = parseInt(document.getElementById('risk-radius')?.value || 5000);
+  const url = 'https://bio.discomap.eea.europa.eu/arcgis/rest/services/Natura2000/' +
+    'Natura2000_protected_areas_2021_WM/MapServer/1/query?' +
+    new URLSearchParams({
+      geometry: `${lon},${lat}`,
+      geometryType: 'esriGeometryPoint',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      distance: radius,
+      units: 'esriSRUnit_Meter',
+      outFields: 'SITECODE,SITENAME,SITETYPE,AREAHA',
+      returnGeometry: 'false',
+      f: 'json',
+    });
+  const r = await fetch(url, {signal: AbortSignal.timeout(10000)});
+  if (!r.ok) return [];
+  const data = await r.json();
+  return (data.features || []).map(f => f.attributes).filter(Boolean);
+}
+
+// ── Leaflet map ────────────────────────────────────────────
+function initRiskMap(lat, lon) {
+  const mapEl = document.getElementById('risk-map');
+  if (!mapEl) return;
+
+  // Rimuovi mappa precedente
+  if (riskMap) { try { riskMap.remove(); } catch(e){} riskMap=null; }
+
+  riskMap = L.map('risk-map', {zoomControl:true}).setView([lat, lon], 13);
+
+  // Base OSM
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 18,
+  }).addTo(riskMap);
+
+  // Overlay ISPRA PAI Frane (WMS — no CORS per tiles)
+  L.tileLayer.wms('https://wms.isprambiente.it/geoserver/IdroGEO/wms', {
+    layers: 'IdroGEO:pai_franeper',
+    format: 'image/png', transparent: true, opacity: 0.55,
+    attribution: 'ISPRA IdroGEO',
+  }).addTo(riskMap);
+
+  // Overlay ISPRA PAI Alluvioni
+  L.tileLayer.wms('https://wms.isprambiente.it/geoserver/IdroGEO/wms', {
+    layers: 'IdroGEO:pai_allaree',
+    format: 'image/png', transparent: true, opacity: 0.45,
+    attribution: 'ISPRA IdroGEO',
+  }).addTo(riskMap);
+
+  // Overlay Natura 2000 (EEA WMS)
+  L.tileLayer.wms('https://bio.discomap.eea.europa.eu/arcgis/services/Natura2000/' +
+    'Natura2000_protected_areas_2021_WM/MapServer/WMSServer', {
+    layers: '1', format: 'image/png', transparent: true, opacity: 0.35,
+    attribution: 'EEA Natura 2000',
+  }).addTo(riskMap);
+
+  // Marker sito
+  const icon = L.divIcon({
+    html: '<div style="background:#e74c3c;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',
+    iconSize:[16,16], iconAnchor:[8,8], className:'',
+  });
+  L.marker([lat,lon], {icon})
+    .addTo(riskMap)
+    .bindPopup(`<b>Sito analizzato</b><br>${lat.toFixed(5)}, ${lon.toFixed(5)}`)
+    .openPopup();
+
+  // Cerchio raggio ricerca N2000
+  const radius = parseInt(document.getElementById('risk-radius')?.value || 5000);
+  L.circle([lat,lon], {radius, color:'#228b22', fillColor:'#228b22', fillOpacity:0.05, weight:1.5, dashArray:'5,5'})
+    .addTo(riskMap).bindTooltip('Raggio Natura 2000: '+Math.round(radius/1000)+' km');
+}
+
+// ── Render schede rischio ──────────────────────────────────
+function renderRiskCards() {
+  // Frane
+  const fr = riskData.frane;
+  if (fr) {
+    setBadge('rc-frane-badge', fr.label, fr.col, fr.bg||'#fff');
+    document.getElementById('rc-frane-detail').innerHTML = fr.note || '';
+    document.getElementById('rc-frane').style.setProperty('--risk-col', fr.col);
+  }
+
+  // Alluvioni
+  const al = riskData.alluvioni;
+  if (al) {
+    setBadge('rc-flood-badge', al.label, al.col, al.bg||'#fff');
+    document.getElementById('rc-flood-detail').innerHTML = al.note || '';
+    document.getElementById('rc-flood').style.setProperty('--risk-col', al.col);
+  }
+
+  // Natura 2000
+  const nn = riskData.natura2000;
+  const nBadgeEl = document.getElementById('rc-natura-badge');
+  const nListEl  = document.getElementById('rc-natura-list');
+  if (nn.length === 0) {
+    setBadge('rc-natura-badge', 'Nessun sito nel raggio', '#27ae60', '#edf9f2');
+    if(nListEl) nListEl.innerHTML = '';
+  } else {
+    setBadge('rc-natura-badge', nn.length+' sito/i entro raggio', '#e74c3c', '#fdf2f1');
+    if(nListEl) nListEl.innerHTML = nn.slice(0,5).map(s => {
+      const type = s.SITETYPE==='A'?'ZPS':s.SITETYPE==='B'?'ZSC':s.SITETYPE==='C'?'ZSC+ZPS':'SIC';
+      return `<div class="natura-item"><span class="natura-code">${s.SITECODE||''}</span><span style="flex:1;font-size:11px">${s.SITENAME||'–'} <span style="color:var(--teal);font-weight:700">[${type}]</span></span></div>`;
+    }).join('') + (nn.length>5?`<div style="font-size:10px;color:var(--txt-l);padding:4px 10px">+ altri ${nn.length-5} siti</div>`:'');
+  }
+  document.getElementById('rc-natura').style.setProperty('--risk-col', nn.length>0?'#e74c3c':'#228b22');
+
+  // Stress idrico
+  const ws = riskData.waterStress;
+  if (ws) {
+    setBadge('rc-water-badge', ws.label+' ('+ws.l+'/5)', ws.col, ws.bg||'#fff');
+    document.getElementById('rc-water-detail').textContent =
+      'Regione: '+riskData.regione+'. Scala WRI: '+ws.l+'/5 — '+ws.label+
+      (ws.l>=4?' → Sito potenzialmente in area ad alto stress idrico (rilevante per B6 §35)':
+       ws.l===3?' → Stress moderato — monitorare':' → Stress contenuto');
+    document.getElementById('rc-water').style.setProperty('--risk-col', ws.col);
+  }
+
+  // Dettaglio ISPRA
+  if (riskData.frane?.raw || riskData.alluvioni?.raw) {
+    const card = document.getElementById('rc-ispra-detail-card');
+    const body = document.getElementById('rc-ispra-detail-body');
+    if(card) card.style.display='block';
+    if(body) {
+      const r = riskData.frane?.raw || {};
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+          <div><b>Comune:</b> ${r.denominazione||riskData.comune}</div>
+          <div><b>Provincia:</b> ${r.sigla_provincia||riskData.provincia}</div>
+          <div><b>% superficie a rischio frana:</b> ${r.perc_frane!=null?r.perc_frane.toFixed(1)+'%':'n/d'}</div>
+          <div><b>% superficie a rischio alluvione:</b> ${r.perc_alluvioni!=null?r.perc_alluvioni.toFixed(1)+'%':'n/d'}</div>
+          <div><b>Sup. PAI frana (ha):</b> ${r.sup_frane||'n/d'}</div>
+          <div><b>Sup. PAI alluvione (ha):</b> ${r.sup_alluvioni||'n/d'}</div>
+          <div><b>Popolazione a rischio frana:</b> ${r.pop_frane!=null?fmt(r.pop_frane)+' ab.':'n/d'}</div>
+          <div><b>Popolazione a rischio alluvione:</b> ${r.pop_alluvioni!=null?fmt(r.pop_alluvioni)+' ab.':'n/d'}</div>
+        </div>
+        <div style="margin-top:8px"><a href="https://idrogeo.isprambiente.it/app/#/comune/${r.codice_istat||''}" target="_blank" style="color:var(--teal);font-size:11px;font-weight:600">→ Scheda completa ISPRA IdroGEO ↗</a></div>`;
+    }
+  }
+}
+
+function setBadge(id, label, col, bg) {
+  const el = document.getElementById(id); if(!el) return;
+  el.textContent = label;
+  el.style.background = bg; el.style.color = col;
+  el.style.border = '1.5px solid '+col;
+}
+
+// ── Auto-fill VSME ─────────────────────────────────────────
+function riskFillB5() {
+  if (!riskData.analyzed) { toast('Esegui prima l\'analisi', 'err'); return; }
+  const hasN = riskData.natura2000.length > 0;
+  const biodivEl = document.getElementById('f_has_biodiv');
+  if(biodivEl) {
+    biodivEl.checked = hasN;
+    sv('has_biodiv', hasN);
+    showEl('biodiv_wrap', hasN);
+    calcBiodivCount();
+  }
+  // Pre-compila tabella biodiv con il sito analizzato
+  if (hasN && riskData.natura2000.length > 0) {
+    const tbody = document.getElementById('tbody-biodiv');
+    if(tbody && tbody.children.length === 0) {
+      const closest = riskData.natura2000[0];
+      addBiodivRow();
+      // Compila la prima riga
+      const rows = tbody.querySelectorAll('tr');
+      if(rows.length > 0) {
+        const r = rows[rows.length-1];
+        const inputs = r.querySelectorAll('input,select');
+        if(inputs[0]) { inputs[0].value = riskData.comune + ' (sito analizzato)'; }
+        if(inputs[1]) { inputs[1].value = riskData.lat.toFixed(5)+', '+riskData.lon.toFixed(5); }
+      }
+    }
+  }
+  logRiskFill('🌿 B5 Biodiversità', hasN?
+    `Checkbox "siti in area sensibile" impostato a ${hasN?'SÌ':'NO'}. ${riskData.natura2000.length} sito/i Natura 2000 entro raggio.`:
+    'Nessun sito Natura 2000 rilevato — campo impostato a NO.');
+  nav('b5');
+}
+
+function riskFillB6() {
+  if (!riskData.analyzed) { toast('Esegui prima l\'analisi', 'err'); return; }
+  const ws = riskData.waterStress;
+  if (!ws) { toast('Dati stress idrico non disponibili', 'err'); return; }
+  const highStress = ws.l >= 4;
+  const el6 = document.getElementById('f_water_stress');
+  if(el6 && !el6.value && highStress) {
+    // Non sovrascriviamo m³ — mettiamo solo il flag se rilevante
+    logRiskFill('💧 B6 Stress idrico',
+      `Regione ${riskData.regione}: stress ${ws.label} (${ws.l}/5). ${highStress?'⚠ Area ad ALTO stress idrico → rilevante per #B6 §35.':'Stress non critico.'}`);
+  } else {
+    logRiskFill('💧 B6 Stress idrico',
+      `Stress idrico ${ws.label} (${ws.l}/5) per ${riskData.regione}. ${highStress?'Verificare volumi prelevati in area ad alto stress.':'Nessuna criticità idrica rilevata.'}`);
+  }
+  nav('b6');
+}
+
+function riskFillC4() {
+  if (!riskData.analyzed) { toast('Esegui prima l\'analisi', 'err'); return; }
+  const logItems = [];
+
+  // Aggiungi rischi in tabella C4
+  const tbody = document.getElementById('tbody-climate');
+  if (!tbody) return;
+
+  // Rischio frana (se P2+ e modulo B)
+  if (riskData.frane && riskData.frane.classe !== 'NESSUNA' && riskData.frane.classe !== 'N/D') {
+    addClimateRow();
+    const rows = tbody.querySelectorAll('tr');
+    const r = rows[rows.length-1];
+    const cells = r.querySelectorAll('td');
+    const desc = cells[1]?.querySelector('input'); const tipo = cells[2]?.querySelector('select');
+    const hor = cells[3]?.querySelector('select'); const prob = cells[4]?.querySelector('select');
+    const imp = cells[5]?.querySelector('select'); const mis = cells[6]?.querySelector('input');
+    if(desc) desc.value = 'Rischio frana (PAI classe '+riskData.frane.classe+') — '+riskData.comune+' (ISPRA IdroGEO)';
+    if(tipo) tipo.value = tipo.options[1]?.value; // Fisico acuto
+    if(hor) hor.value = hor.options[2]?.value;   // Lungo
+    if(prob) { const cl=riskData.frane.classe; prob.selectedIndex = cl==='P4'?2:cl==='P3'?2:1; }
+    if(imp) { const cl=riskData.frane.classe; imp.selectedIndex = cl==='P4'?3:cl==='P3'?2:1; }
+    if(mis) mis.value = 'Verifica compatibilità sito con PAI vigente. Consultare Autorità di Bacino competente.';
+    logItems.push('✓ Rischio frana '+riskData.frane.classe+' aggiunto');
+  }
+
+  // Rischio alluvione (se P2+)
+  if (riskData.alluvioni && riskData.alluvioni.classe !== 'NESSUNA' && riskData.alluvioni.classe !== 'N/D') {
+    addClimateRow();
+    const rows = tbody.querySelectorAll('tr');
+    const r = rows[rows.length-1];
+    const cells = r.querySelectorAll('td');
+    const desc = cells[1]?.querySelector('input'); const tipo = cells[2]?.querySelector('select');
+    const prob = cells[4]?.querySelector('select'); const mis = cells[6]?.querySelector('input');
+    if(desc) desc.value = 'Rischio alluvione (PAI classe '+riskData.alluvioni.classe+') — '+riskData.comune+' (ISPRA IdroGEO)';
+    if(tipo) tipo.value = tipo.options[0]?.value; // Fisico acuto
+    if(prob) { const cl=riskData.alluvioni.classe; prob.selectedIndex = cl==='P3'?2:1; }
+    if(mis) mis.value = 'Verificare piano emergenza aziendale per evento alluvionale. Fonte: ISPRA PAI.';
+    logItems.push('✓ Rischio alluvione '+riskData.alluvioni.classe+' aggiunto');
+  }
+
+  // Stress idrico come rischio cronico
+  if (riskData.waterStress && riskData.waterStress.l >= 4) {
+    addClimateRow();
+    const rows = tbody.querySelectorAll('tr');
+    const r = rows[rows.length-1];
+    const cells = r.querySelectorAll('td');
+    const desc = cells[1]?.querySelector('input'); const tipo = cells[2]?.querySelector('select');
+    const mis = cells[6]?.querySelector('input');
+    if(desc) desc.value = 'Stress idrico '+riskData.waterStress.label+' — '+riskData.regione+' (WRI Aqueduct 2023)';
+    if(tipo) tipo.selectedIndex = 1; // Fisico cronico
+    if(mis) mis.value = 'Monitorare prelievi idrici. Valutare efficientamento utilizzo acqua nei processi.';
+    logItems.push('✓ Stress idrico aggiunto come rischio fisico cronico');
+  }
+
+  if(logItems.length===0) logItems.push('Nessun rischio rilevante da auto-inserire (classi basse)');
+  logRiskFill('🌊 C4 Rischi Climatici', logItems.join(' · '));
+  nav('c4');
+}
+
+function riskFillAll() {
+  riskFillB5();
+  setTimeout(()=>{riskFillB6(); setTimeout(riskFillC4,300);},300);
+}
+
+function logRiskFill(section, msg) {
+  const el = document.getElementById('risk-fill-log');
+  if(!el) return;
+  const ts = new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.innerHTML += `<div>[${ts}] <b>${section}:</b> ${msg}</div>`;
+}
+
+// ── Loading state ──────────────────────────────────────────
+function showRiskLoading(show, msg) {
+  const ld = document.getElementById('risk-loading');
+  const btn = document.getElementById('risk-btn');
+  if(ld) ld.style.display = show ? 'block' : 'none';
+  if(btn) { btn.disabled=show; btn.textContent=show?'⏳ Analisi...':'🔍 Analizza'; }
+}
+function setRiskLoading(msg) {
+  const el = document.getElementById('risk-loading-msg'); if(el) el.textContent=msg;
+}
+
+// ── Ripristina analisi precedente al caricamento ──────────
+function restoreRiskAnalysis() {
+  if(D.risk_analyzed && D.risk_comune) {
+    const badge = document.getElementById('badge-rischio');
+    if(badge) { badge.textContent='✓'; badge.className='sb-badge done'; }
+    const addrEl = document.getElementById('risk-addr-result');
+    if(addrEl && D.risk_comune) {
+      addrEl.style.display='block';
+      addrEl.textContent='✓ Ultima analisi: '+D.risk_comune+(D.risk_regione?' ('+D.risk_regione+')':'');
+    }
+  }
+}
 
 // ═══ EXPORT MODAL ════════════════════════════════════════
 let logoBase64 = null;
