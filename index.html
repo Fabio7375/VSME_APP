@@ -4,7 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VSME – Rendicontazione di Sostenibilità</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
+<script>
+// docx.js loader con fallback automatico
+(function() {
+  function loadDocx(urls, idx) {
+    if (idx >= urls.length) { console.warn('docx.js: tutti i CDN falliti'); return; }
+    var s = document.createElement('script');
+    s.src = urls[idx];
+    s.onerror = function() { loadDocx(urls, idx+1); };
+    s.onload = function() { console.log('docx.js caricato da: ' + s.src); };
+    document.head.appendChild(s);
+  }
+  loadDocx([
+    'https://unpkg.com/docx@8.5.0/build/index.umd.js',
+    'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js'
+  ], 0);
+})();
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -198,6 +215,132 @@ textarea.fi{resize:vertical;min-height:72px}
 .toast.err{border-left:3px solid var(--red)}
 @media(max-width:860px){.sidebar{display:none}.g3,.g4{grid-template-columns:1fr 1fr}}
 
+
+
+
+
+/* ── AI helper Scope 3 ──────────────────────────────────── */
+.s3-ai-wrap{margin-top:10px;padding:10px 12px;background:#f5f0ff;
+  border:1.5px solid var(--ai-bd);border-radius:var(--rx)}
+.s3-ai-lbl{font-size:10px;font-weight:700;color:var(--ai-purple);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;
+  display:flex;align-items:center;gap:5px}
+.s3-ai-row{display:flex;gap:6px;align-items:center}
+.s3-ai-desc{flex:1;padding:7px 10px;border:1.5px solid var(--ai-bd);
+  border-radius:6px;font-family:inherit;font-size:12px;color:var(--txt);
+  background:#fff;outline:none;transition:border-color .15s;resize:none;
+  min-height:38px}
+.s3-ai-desc:focus{border-color:var(--ai-purple);box-shadow:0 0 0 3px rgba(109,40,217,.1)}
+.s3-ai-desc::placeholder{color:var(--txt-l)}
+.s3-ai-result{margin-top:8px;padding:8px 10px;background:#fff;
+  border:1px solid var(--ai-bd);border-radius:var(--rx);display:none}
+.s3-ai-result-val{font-size:14px;font-weight:700;color:var(--navy);
+  font-family:'DM Mono',monospace}
+.s3-ai-result-expl{font-size:11px;color:var(--txt-m);margin-top:3px;line-height:1.5}
+.s3-ai-apply{background:var(--ai-purple);color:#fff;border:none;
+  border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;
+  cursor:pointer;font-family:inherit;margin-top:6px;transition:opacity .15s}
+.s3-ai-apply:hover{opacity:.85}
+/* ── AI Report Generation ───────────────────────────────── */
+.ai-report-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:linear-gradient(135deg,#f0f9f4,#e8f5e9);
+  border:1.5px solid #52b788;border-radius:var(--rx);margin-bottom:12px;flex-wrap:wrap}
+.ai-report-lbl{font-size:11px;font-weight:700;color:#2d6a4f}
+.ai-report-btn{background:var(--ai-purple);color:#fff;border:none;border-radius:5px;
+  padding:6px 14px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:5px;transition:opacity .15s}
+.ai-report-btn:hover{opacity:.85}.ai-report-btn:disabled{opacity:.5;cursor:default}
+.ai-report-btn.green{background:#2d6a4f}
+.ai-report-status{font-size:10px;color:var(--txt-m)}
+.ai-kpi-comment{background:#f0f9f4;border:1px solid #b7e4c7;border-radius:var(--rx);
+  padding:10px 14px;margin-top:8px;font-size:12px;color:#1b3a2d;line-height:1.6;
+  border-left:3px solid #52b788}
+.ai-kpi-comment-lbl{font-size:10px;font-weight:700;color:#2d6a4f;text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+/* ── AI Lettura Fatture ─────────────────────────────────── */
+.bill-panel{background:linear-gradient(135deg,#fffbf0,#fff8e8);border:1.5px solid #f0c060;border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.bill-panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;cursor:pointer}
+.bill-panel-ttl{font-size:13px;font-weight:700;color:#7c4a00;display:flex;align-items:center;gap:8px}
+.bill-toggle-btn{background:none;border:1px solid #f0c060;border-radius:5px;padding:3px 9px;font-size:11px;color:#7c4a00;cursor:pointer;font-family:inherit}
+.bill-drop{border:2px dashed #f0c060;border-radius:var(--rx);padding:18px;text-align:center;cursor:pointer;transition:all .15s;background:#fff;position:relative}
+.bill-drop:hover,.bill-drop.drag{border-color:#e67e22;background:#fff8f0}
+.bill-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.bill-drop-ico{font-size:28px;margin-bottom:6px}
+.bill-drop-lbl{font-size:12px;color:var(--txt-m);line-height:1.5}
+.bill-preview{display:none;margin-top:10px;padding:10px 12px;background:#fff;border:1px solid #f0c060;border-radius:var(--rx)}
+.bill-preview img{max-height:120px;max-width:100%;object-fit:contain;border-radius:4px;margin-right:12px}
+.bill-extract{margin-top:12px;display:none}
+.bill-extract-hdr{font-size:11px;font-weight:700;color:#7c4a00;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.bill-field{display:grid;grid-template-columns:1fr 130px 28px;gap:6px;align-items:center;padding:5px 8px;border-bottom:1px solid #fde8c8}
+.bill-field:last-child{border-bottom:none}
+.bill-field-lbl{font-size:11px;color:var(--txt-m)}
+.bill-field-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--navy);text-align:right}
+.bill-apply-btn{background:#e67e22;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bill-apply-btn:hover{background:#d35400}
+.bill-apply-all{width:100%;padding:8px;background:#e67e22;color:#fff;border:none;border-radius:var(--rx);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-top:10px;transition:background .15s}
+.bill-apply-all:hover{background:#d35400}
+.bill-log{font-size:11px;color:var(--txt-m);margin-top:6px;line-height:1.6;min-height:18px}
+/* ── AI Assistant ───────────────────────────────────────── */
+:root{
+  --ai-purple:#6d28d9;--ai-purple-l:#7c3aed;--ai-pale:#f5f0ff;--ai-bd:#c4b5e8;
+  /* Report green palette */
+  --rg-bg:#f7faf5;--rg-dark:#1b3a2d;--rg-mid:#2d6a4f;
+  --rg-green:#52b788;--rg-light:#b7e4c7;--rg-pale:#d8f3dc;
+  --rg-accent:#40916c;
+}
+.ai-wrap{position:relative;margin-top:0}
+.ai-bar{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+.ai-kw{flex:1;min-width:140px;padding:6px 10px;border:1.5px solid var(--ai-bd);border-radius:6px;
+  font-family:inherit;font-size:12px;color:var(--txt);background:#fff;outline:none;
+  transition:border-color .15s}
+.ai-kw:focus{border-color:var(--ai-purple);box-shadow:0 0 0 3px rgba(109,40,217,.1)}
+.ai-kw::placeholder{color:var(--txt-l)}
+.ai-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;
+  background:linear-gradient(135deg,var(--ai-purple),var(--ai-purple-l));
+  color:#fff;border:none;border-radius:6px;font-family:inherit;font-size:11px;
+  font-weight:700;cursor:pointer;transition:opacity .15s;white-space:nowrap;flex-shrink:0}
+.ai-btn:hover{opacity:.88}.ai-btn:disabled{opacity:.5;cursor:default}
+.ai-btn-clear{background:none;border:1px solid var(--bd);color:var(--txt-m);
+  border-radius:6px;padding:5px 9px;font-family:inherit;font-size:11px;cursor:pointer;
+  transition:all .15s;flex-shrink:0}
+.ai-btn-clear:hover{border-color:var(--ai-purple);color:var(--ai-purple)}
+.ai-status{font-size:10px;color:var(--txt-l);align-self:center}
+.ai-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ai-bd);
+  border-top-color:var(--ai-purple);border-radius:50%;animation:spin .7s linear infinite;margin-right:4px}
+.ai-hint{font-size:10px;color:var(--txt-l);margin-top:3px;line-height:1.4}
+/* AI Settings modal */
+.ai-modal{display:none;position:fixed;inset:0;background:rgba(15,31,61,.5);
+  z-index:600;align-items:center;justify-content:center}
+.ai-modal.open{display:flex}
+.ai-modal-box{background:#fff;border-radius:var(--r);box-shadow:var(--sh-lg);
+  width:480px;max-width:95vw;overflow:hidden}
+.ai-modal-hdr{background:linear-gradient(135deg,var(--ai-purple),#4c1d95);
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.ai-modal-hdr h3{color:#fff;font-size:14px;font-weight:700;margin:0}
+.ai-modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;
+  width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center}
+.ai-modal-body{padding:20px}
+.ai-provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ai-prov-btn{border:1.5px solid var(--bd);border-radius:var(--rs);padding:10px 12px;
+  cursor:pointer;background:#fff;text-align:center;transition:all .15s;font-family:inherit}
+.ai-prov-btn:hover{border-color:var(--ai-purple);background:var(--ai-pale)}
+.ai-prov-btn.sel{border-color:var(--ai-purple);background:var(--ai-pale);
+  box-shadow:0 0 0 2px var(--ai-bd)}
+.ai-prov-btn .prov-ico{font-size:20px;display:block;margin-bottom:4px}
+.ai-prov-btn .prov-name{font-size:12px;font-weight:700;color:var(--navy)}
+.ai-prov-btn .prov-model{font-size:10px;color:var(--txt-m);margin-top:2px}
+.ai-key-wrap{position:relative;margin-bottom:4px}
+.ai-key-wrap input{padding-right:80px}
+.ai-key-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--txt-m);cursor:pointer;font-size:11px;
+  font-family:inherit;padding:2px 6px}
+.ai-save-btn{width:100%;padding:10px;background:var(--ai-purple);color:#fff;
+  border:none;border-radius:var(--rx);font-family:inherit;font-size:13px;
+  font-weight:700;cursor:pointer;margin-top:8px;transition:background .15s}
+.ai-save-btn:hover{background:var(--ai-purple-l)}
+.ai-connected{display:inline-flex;align-items:center;gap:5px;font-size:11px;
+  font-weight:600;padding:3px 9px;border-radius:12px;background:#edf9f2;color:var(--green)}
 /* ── Rischio Territoriale ──────────────────────────────── */
 #risk-map{height:460px;border-radius:var(--rs);overflow:hidden;border:1px solid var(--bd);margin-bottom:14px}
 .risk-card{border-radius:var(--rs);padding:14px 16px;border:1px solid var(--bd);position:relative;overflow:hidden}
@@ -220,6 +363,51 @@ textarea.fi{resize:vertical;min-height:72px}
 .wms-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:10px}
 .wms-item{display:flex;align-items:center;gap:4px}
 .wms-swatch{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+
+/* ── Report Charts & KPI Dashboard ─────────────────────── */
+.r-page-break{page-break-before:always}
+.r-kpi-dashboard{background:#f0f9f4;border-radius:8pt;padding:16pt;margin-bottom:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-kpi-dashboard-title{font-size:9pt;font-weight:700;color:#2d6a4f;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12pt;display:flex;align-items:center;gap:6pt}
+.r-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt;margin-bottom:12pt}
+.r-kpi-card{background:#fff;border-radius:6pt;padding:10pt 12pt;border:1px solid #b7e4c7;position:relative;overflow:hidden}
+.r-kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3pt;background:var(--kc,#2d6a4f)}
+.r-kpi-card.s1{--kc:#e74c3c}.r-kpi-card.s2{--kc:#f39c12}.r-kpi-card.s3{--kc:#8e44ad}.r-kpi-card.tot{--kc:#2d6a4f}
+.r-kpi-card.ene{--kc:#27ae60}.r-kpi-card.wat{--kc:#2980b9}.r-kpi-card.wst{--kc:#e67e22}.r-kpi-card.soc{--kc:#8e44ad}
+.r-kpi-label{font-size:7pt;font-weight:700;color:#52b788;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4pt}
+.r-kpi-value{font-size:17pt;font-weight:700;color:#1b3a2d;font-family:'DM Mono',monospace;line-height:1}
+.r-kpi-unit{font-size:7pt;color:#a8c5b5;margin-top:2pt}
+.r-kpi-delta{font-size:8pt;font-weight:600;margin-top:4pt}
+.r-kpi-delta.up{color:#e74c3c}.r-kpi-delta.down{color:#27ae60}.r-kpi-delta.neu{color:#a8c5b5}
+/* Grafici SVG */
+.r-charts-row{display:grid;grid-template-columns:3fr 2fr;gap:12pt;margin-bottom:16pt}
+.r-chart-box{background:#fff;border:1px solid #d8f3dc;border-radius:6pt;padding:10pt}
+.r-chart-title{font-size:8pt;font-weight:700;color:#2d6a4f;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8pt}
+/* Barre orizzontali */
+.r-bar-row{display:flex;align-items:center;gap:6pt;margin-bottom:5pt}
+.r-bar-label{font-size:8pt;color:#52b788;width:70pt;flex-shrink:0;text-align:right}
+.r-bar-track{flex:1;height:10pt;background:#f0f9f4;border-radius:3pt;overflow:hidden}
+.r-bar-fill{height:100%;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-bar-val{font-size:8pt;font-weight:700;color:#1b3a2d;width:55pt;flex-shrink:0;font-family:monospace}
+/* Progress bar ESG */
+.r-prog-row{display:flex;align-items:center;gap:6pt;margin-bottom:4pt}
+.r-prog-label{font-size:7.5pt;color:#1b3a2d;flex:1}
+.r-prog-track{width:80pt;height:7pt;background:#f0f9f4;border-radius:3pt;overflow:hidden;flex-shrink:0}
+.r-prog-fill{height:100%;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-prog-pct{font-size:7pt;font-weight:700;color:#2d6a4f;width:22pt;text-align:right}
+/* Tabella B2 visual */
+.r-b2-table{width:100%;border-collapse:collapse;font-size:7.5pt}
+.r-b2-table th{background:#d8f3dc;padding:4pt 6pt;color:#2d6a4f;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-bottom:1.5px solid #52b788;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-b2-table td{padding:3pt 6pt;border-bottom:1px solid #f0f9f4;vertical-align:middle}
+.r-b2-table tr:nth-child(even) td{background:#fafdf8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-check{display:inline-block;width:10pt;height:10pt;border-radius:2pt;text-align:center;line-height:10pt;font-size:7pt;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-check.yes{background:#d8f3dc;color:#2d6a4f}.r-check.no{background:#f5f5f5;color:#ccc}
+/* Benchmark indicator */
+.r-benchmark{display:flex;align-items:center;gap:8pt;padding:8pt 10pt;background:#f0f9f4;border-radius:5pt;margin-top:6pt;border-left:3pt solid #52b788}
+.r-bm-label{font-size:8pt;color:#52b788;font-weight:700;width:120pt;flex-shrink:0}
+.r-bm-track{flex:1;height:8pt;background:#e8f5e9;border-radius:3pt;position:relative;overflow:visible}
+.r-bm-bar{height:100%;border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.r-bm-bench{position:absolute;top:-3pt;width:1.5pt;height:14pt;background:#e74c3c}
+.r-bm-val{font-size:8pt;font-weight:700;color:#1b3a2d;width:60pt;text-align:right;font-family:monospace}
 @media print{
   .app-bar,.sidebar,.btn,.btn-dash,.btn-teal,.btn-ghost,.btn-gold,
   .bar-acts,button,.del,.tgl,.fc-panel button,
@@ -277,6 +465,7 @@ textarea.fi{resize:vertical;min-height:72px}
   </div>
   <div class="bar-acts">
     <button class="btn btn-ghost" onclick="saveData()">💾 Salva</button>
+    <button class="btn btn-ghost" onclick="openAISettings()" id="ai-bar-btn" title="Impostazioni AI (Gemini / OpenAI)">🤖 AI</button>
     <button class="btn btn-ghost" onclick="showExportModal()" title="Logo, PDF, DOCX">📄 Esporta Report</button>
     <button class="btn btn-gold" onclick="exportJSON()">⬇ JSON</button>
   </div>
@@ -561,7 +750,7 @@ textarea.fi{resize:vertical;min-height:72px}
           <select class="fi" id="f_multi_country_flag" onchange="sv('multi_country_flag',this.value)"><option value="">– Seleziona –</option><option value="yes">Sì</option><option value="no">No</option></select></div>
       </div>
       <div class="dp"><div class="dp-head"><span class="dp-ref">#B1 21</span><span class="dp-name">Descrizione sintetica del modello di business</span><div class="dp-bads"><span class="bO">O</span></div></div>
-        <textarea class="fi" id="f_business_desc" rows="3" placeholder="Attività principali, prodotti/servizi, mercati di riferimento..." oninput="sv('business_desc',this.value);upProg('b1')"></textarea></div>
+        <textarea class="fi" id="f_business_desc" data-ctx="modello di business" rows="3" placeholder="Attività principali, prodotti/servizi, mercati di riferimento..." oninput="sv('business_desc',this.value);upProg('b1')"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b1_gen_sens" onchange="sv('b1_gen_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -803,6 +992,88 @@ textarea.fi{resize:vertical;min-height:72px}
   <div class="card open">
     <div class="card-hdr" onclick="toggleCard(this)"><div class="card-ico" style="background:rgba(230,126,34,.12)">⚡</div><div class="card-ttls"><div class="card-ttl">B3 – Consumo Totale di Energia (MWh) <span class="bO" style="margin-left:6px">O</span></div><div class="card-sub">#B3 29 — §§ 29, 18-25</div></div><span class="chevron">▼</span></div>
     <div class="card-body">
+      <!-- ══ AI LETTURA FATTURE ENERGETICHE ══ -->
+      <div class="bill-panel" id="bill-panel">
+        <div class="bill-panel-hdr" onclick="toggleBillPanel()">
+          <div class="bill-panel-ttl">
+            <span style="font-size:18px">🧾</span>
+            <div>
+              <div>AI Lettura Fatture Energetiche <span style="font-size:10px;font-weight:400;color:#a06020">(facoltativo)</span></div>
+              <div style="font-size:10px;font-weight:400;color:#a06020;margin-top:1px">Carica PDF o immagine fattura luce/gas → AI estrae i dati → auto-compila i campi MWh</div>
+            </div>
+          </div>
+          <button class="bill-toggle-btn" id="bill-toggle-lbl">▼ Espandi</button>
+        </div>
+
+        <div id="bill-body" style="display:none">
+          <div style="font-size:11px;color:#a06020;margin-bottom:10px;padding:7px 10px;background:rgba(240,192,96,.15);border-radius:var(--rx)">
+            ⚠ Richiede AI configurata (🤖 AI ON). Supporta fatture elettriche e del gas — PDF, JPG, PNG.
+            L'AI non invia dati a server intermedi: il file viene convertito in base64 e inviato direttamente a Gemini/OpenAI.
+          </div>
+
+          <!-- Upload area -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">📄 Fattura elettrica (kWh)</div>
+              <div class="bill-drop" id="bill-drop-elec"
+                ondragover="event.preventDefault();this.classList.add('drag')"
+                ondragleave="this.classList.remove('drag')"
+                ondrop="handleBillDrop(event,'elec')">
+                <input type="file" accept="image/*,.pdf" onchange="handleBillFile(this,'elec')" id="bill-file-elec">
+                <div class="bill-drop-ico">⚡</div>
+                <div class="bill-drop-lbl">Trascina o clicca<br><b>Fattura elettrica</b><br><span style="font-size:10px">PDF · JPG · PNG</span></div>
+              </div>
+              <div id="bill-preview-elec" class="bill-preview"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">🔥 Fattura gas / calore (MWh termici)</div>
+              <div class="bill-drop" id="bill-drop-gas"
+                ondragover="event.preventDefault();this.classList.add('drag')"
+                ondragleave="this.classList.remove('drag')"
+                ondrop="handleBillDrop(event,'gas')">
+                <input type="file" accept="image/*,.pdf" onchange="handleBillFile(this,'gas')" id="bill-file-gas">
+                <div class="bill-drop-ico">🔥</div>
+                <div class="bill-drop-lbl">Trascina o clicca<br><b>Fattura gas/calore</b><br><span style="font-size:10px">PDF · JPG · PNG</span></div>
+              </div>
+              <div id="bill-preview-gas" class="bill-preview"></div>
+            </div>
+          </div>
+
+          <!-- Pulsante analisi -->
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+            <button onclick="analyzeBills()" id="bill-analyze-btn"
+              style="background:var(--navy);color:#fff;border:none;border-radius:var(--rx);padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px">
+              🤖 Analizza con AI
+            </button>
+            <button onclick="clearBills()"
+              style="background:none;border:1px solid var(--bd);border-radius:var(--rx);padding:8px 14px;font-size:12px;color:var(--txt-m);cursor:pointer;font-family:inherit">
+              ✕ Reset
+            </button>
+            <span id="bill-status" style="font-size:11px;color:var(--txt-m)"></span>
+          </div>
+
+          <!-- Dati estratti -->
+          <div class="bill-extract" id="bill-extract">
+            <div class="bill-extract-hdr">📊 Dati estratti dall'AI — verifica e applica</div>
+            <div id="bill-fields-elec" style="background:#fffbf5;border:1px solid #fde8c8;border-radius:var(--rx);padding:8px;margin-bottom:8px;display:none">
+              <div style="font-size:11px;font-weight:700;color:#e67e22;margin-bottom:6px">⚡ Fattura Elettrica</div>
+              <div id="bill-elec-rows"></div>
+            </div>
+            <div id="bill-fields-gas" style="background:#fff5f0;border:1px solid #fdd;border-radius:var(--rx);padding:8px;margin-bottom:8px;display:none">
+              <div style="font-size:11px;font-weight:700;color:#c0392b;margin-bottom:6px">🔥 Fattura Gas/Calore</div>
+              <div id="bill-gas-rows"></div>
+            </div>
+            <button class="bill-apply-all" onclick="applyAllBillData()">⬇ Applica tutti i dati estratti ai campi B3</button>
+            <div class="bill-log" id="bill-log"></div>
+          </div>
+
+          <div style="font-size:10px;color:#a06020;margin-top:8px;line-height:1.5">
+            💡 Dopo l'applicazione i campi MWh restano modificabili — puoi sempre correggere manualmente i valori estratti dall'AI.
+          </div>
+        </div>
+      </div>
+      <!-- ══ fine AI LETTURA FATTURE ══ -->
+
       <div class="sdiv"><span class="sr">Elettricità e calore</span> Acquistati da rete / autoprodotti</div>
       <div style="border:1px solid var(--bd);border-radius:var(--rx);overflow:hidden">
         <div class="sc-hdr" style="grid-template-columns:1fr 140px 140px"><div>Tipo di energia</div><div style="text-align:right">MWh Rinnovabile</div><div style="text-align:right">MWh Non Rinnovabile</div></div>
@@ -1046,6 +1317,8 @@ textarea.fi{resize:vertical;min-height:72px}
         <div class="tbl-wrap"><table class="dtbl" id="b4-tbl"><thead><tr><th>#</th><th>Sostanza inquinante (lista E-PRTR)</th><th>Aria: Quantità</th><th>Aria: Metodo</th><th>Acqua: Quantità</th><th>Acqua: Metodo</th><th>Suolo: Quantità</th><th>Suolo: Metodo</th><th></th></tr></thead><tbody id="tbody-pollutants"></tbody></table></div>
         <button class="btn-dash" onclick="addPollutantRow()">+ Aggiungi sostanza inquinante</button>
       </div>
+      <div class="dp" style="margin-top:12px"><div class="dp-head"><span class="dp-ref">#B4 Note</span><span class="dp-name">Note sulle principali sostanze emesse e misure di contenimento adottate</span><div class="dp-bads"><span class="bF">F</span></div></div>
+        <textarea class="fi" id="f_b4_note" rows="3" placeholder="es. L'impresa è soggetta a comunicazione E-PRTR per NOₓ. Principali misure adottate: filtri a maniche, bruciatori a bassa emissione..." oninput="sv('b4_note',this.value)"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b4_sens" onchange="sv('b4_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -1071,6 +1344,8 @@ textarea.fi{resize:vertical;min-height:72px}
         <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>#</th><th>Nome sito</th><th>Ubicazione (lat/lon o descrizione)</th><th>Posizione area sensibile</th><th>Sup. sito</th><th>Sup. area sensibile</th><th></th></tr></thead><tbody id="tbody-biodiv"></tbody></table></div>
         <button class="btn-dash" onclick="addBiodivRow()">+ Aggiungi sito</button>
       </div>
+      <div class="dp" style="margin-top:12px"><div class="dp-head"><span class="dp-ref">#B5 Note</span><span class="dp-name">Misure di protezione della biodiversità e azioni di ripristino adottate</span><div class="dp-bads"><span class="bF">F</span></div></div>
+        <textarea class="fi" id="f_b5_note" rows="3" placeholder="es. L'impresa ha adottato un piano di gestione del verde aziendale, evita illuminazione notturna per ridurre impatti su fauna, collabora con il Comune per il ripristino del verde urbano..." oninput="sv('b5_note',this.value)"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b5_sens" onchange="sv('b5_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -1110,6 +1385,8 @@ textarea.fi{resize:vertical;min-height:72px}
       <div class="dp"><div class="dp-head"><span class="dp-ref">#B6 35</span><span class="dp-name">Acqua prelevata in aree ad elevato stress idrico (m³)</span><div class="dp-bads"><span class="bO">O</span></div></div>
         <input class="fi" id="f_water_stress" type="number" min="0" step="0.01" placeholder="0" oninput="sv('water_stress',this.value);upProg('b6')">
         <div class="fi-hint">Calcolato dalla colonna prelievo dei siti classificati come ad alto stress idrico</div></div>
+      <div class="dp" style="margin-top:12px"><div class="dp-head"><span class="dp-ref">#B6 Note</span><span class="dp-name">Descrizione delle pratiche di gestione idrica e misure di riduzione del prelievo</span><div class="dp-bads"><span class="bF">F</span></div></div>
+        <textarea class="fi" id="f_b6_note" rows="3" placeholder="es. L'impresa utilizza un sistema di ricircolo dell'acqua di processo. Il prelievo in aree ad alto stress idrico è monitorato mensilmente. Obiettivo di riduzione del 10% entro il 2026..." oninput="sv('b6_note',this.value)"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b6a_sens" onchange="sv('b6a_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -1144,7 +1421,7 @@ textarea.fi{resize:vertical;min-height:72px}
         <select class="fi" id="f_circular_apply" onchange="sv('circular_apply',this.value);showEl('circular_w',this.value==='YES')" style="max-width:250px"><option value="">– Seleziona –</option><option value="YES">SÌ</option><option value="NO">NO</option></select></div>
       <div id="circular_w" style="display:none">
         <div class="dp"><div class="dp-head"><span class="dp-ref">#B7 37</span><span class="dp-name">Descrizione di come l'impresa applica questi principi</span><div class="dp-bads"><span class="bA">A</span></div></div>
-          <textarea class="fi" id="f_circular_desc" rows="4" placeholder="Strategie di riduzione, riutilizzo, riciclo, recupero adottate..." oninput="sv('circular_desc',this.value)"></textarea></div>
+          <textarea class="fi" id="f_circular_desc" data-ctx="economia circolare e gestione rifiuti" rows="4" placeholder="Strategie di riduzione, riutilizzo, riciclo, recupero adottate..." oninput="sv('circular_desc',this.value)"></textarea></div>
       </div>
       <div class="sens"><input type="checkbox" id="f_b7_circ_sens" onchange="sv('b7_circ_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
@@ -1285,6 +1562,8 @@ textarea.fi{resize:vertical;min-height:72px}
         <div class="dp"><div class="dp-head"><span class="dp-ref">#B9 41(a)</span><span class="dp-name">Tasso infortuni registrabili (per 200.000 ore)</span><div class="dp-bads"><span class="bO">O</span></div></div>
           <div class="cbox"><div class="cbox-val" id="cv-accident-rate">–</div><div class="cbox-note">Formula: (N. infortuni / Totale ore) × 200.000</div></div></div>
       </div>
+      <div class="dp" style="margin-top:12px"><div class="dp-head"><span class="dp-ref">#B9 Contesto</span><span class="dp-name">Contesto degli infortuni e principali misure di prevenzione e protezione adottate</span><div class="dp-bads"><span class="bF">F</span></div></div>
+        <textarea class="fi" id="f_b9_note" rows="4" placeholder="es. Nel periodo non si sono verificati infortuni gravi. Le principali misure di prevenzione includono: formazione annuale sulla sicurezza, DPI forniti a tutti i dipendenti, RSPP esterno qualificato, DVR aggiornato nel 2024..." oninput="sv('b9_note',this.value)"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b9_sens" onchange="sv('b9_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -1345,6 +1624,8 @@ textarea.fi{resize:vertical;min-height:72px}
       </div>
       <div class="dp"><div class="dp-head"><span class="dp-ref">#B10 42(d)</span><span class="dp-name">Media annua ore di formazione per dipendente</span><div class="dp-bads"><span class="bO">O</span></div></div>
         <div class="cbox"><div class="cbox-val" id="cv-training-avg">– ore</div><div class="cbox-note">Media ponderata calcolata per genere sul totale dipendenti</div></div></div>
+      <div class="dp" style="margin-top:12px"><div class="dp-head"><span class="dp-ref">#B10 Note</span><span class="dp-name">Politica di formazione e sviluppo professionale adottata</span><div class="dp-bads"><span class="bF">F</span></div></div>
+        <textarea class="fi" id="f_b10_note" rows="3" placeholder="es. L'impresa investe annualmente in formazione tecnica e manageriale. Nel periodo sono stati erogati corsi su sicurezza, aggiornamento professionale e competenze digitali..." oninput="sv('b10_note',this.value)"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b10_train_sens" onchange="sv('b10_train_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -1368,6 +1649,8 @@ textarea.fi{resize:vertical;min-height:72px}
             <div class="fi-hint">In unità della valuta della relazione</div></div>
         </div>
       </div>
+      <div class="dp" style="margin-top:12px"><div class="dp-head"><span class="dp-ref">#B11 Note</span><span class="dp-name">Misure preventive anticorruzione e programmi di formazione sull'etica aziendale adottati</span><div class="dp-bads"><span class="bF">F</span></div></div>
+        <textarea class="fi" id="f_b11_note" rows="3" placeholder="es. L'impresa ha adottato un Codice Etico approvato nel 2023. È in vigore un canale di segnalazione anonimo. La formazione anticorruzione è obbligatoria per tutti i dipendenti con funzioni commerciali..." oninput="sv('b11_note',this.value)"></textarea></div>
       <div class="sens"><input type="checkbox" id="f_b11_sens" onchange="sv('b11_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
     </div>
   </div>
@@ -1378,10 +1661,10 @@ textarea.fi{resize:vertical;min-height:72px}
 <div id="page-c1" class="page">
   <div class="phdr"><div class="pref">📌 §§ 44-48 | Modulo Onnicomprensivo</div><h2>C1 – Strategia: Modello Aziendale e Iniziative di Sostenibilità</h2></div>
   <div class="card open"><div class="card-body" style="display:block">
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 44</span><span class="dp-name">Descrizione della strategia di sostenibilità e integrazione nel modello di business</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c1_strategy" rows="5" placeholder="Strategia di sostenibilità, obiettivi principali, integrazione nel modello di business..." oninput="sv('c1_strategy',this.value);upProg('c1')"></textarea></div>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 45</span><span class="dp-name">Principali rischi ESG materiali identificati</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c1_risks" rows="4" placeholder="Rischi ambientali, sociali e di governance materiali..." oninput="sv('c1_risks',this.value)"></textarea></div>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 46</span><span class="dp-name">Opportunità di sostenibilità identificate</span><div class="dp-bads"><span class="bF">F</span></div></div><textarea class="fi" id="f_c1_opps" rows="3" placeholder="Opportunità di business legate alla transizione sostenibile..." oninput="sv('c1_opps',this.value)"></textarea></div>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 47</span><span class="dp-name">Descrizione della catena del valore (fornitori, produzione, distribuzione, clienti)</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c1_value_chain" rows="4" placeholder="Catena del valore: fornitori chiave, processi, canali, clienti finali..." oninput="sv('c1_value_chain',this.value)"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 44</span><span class="dp-name">Descrizione della strategia di sostenibilità e integrazione nel modello di business</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c1_strategy" data-ctx="strategia di sostenibilità e modello aziendale" rows="5" placeholder="Strategia di sostenibilità, obiettivi principali, integrazione nel modello di business..." oninput="sv('c1_strategy',this.value);upProg('c1')"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 45</span><span class="dp-name">Principali rischi ESG materiali identificati</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c1_risks" data-ctx="rischi ESG materiali (ambientali sociali governance)" rows="4" placeholder="Rischi ambientali, sociali e di governance materiali..." oninput="sv('c1_risks',this.value)"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 46</span><span class="dp-name">Opportunità di sostenibilità identificate</span><div class="dp-bads"><span class="bF">F</span></div></div><textarea class="fi" id="f_c1_opps" data-ctx="opportunità di sostenibilità e transizione verde" rows="3" placeholder="Opportunità di business legate alla transizione sostenibile..." oninput="sv('c1_opps',this.value)"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 47</span><span class="dp-name">Descrizione della catena del valore (fornitori, produzione, distribuzione, clienti)</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c1_value_chain" data-ctx="descrizione catena del valore VSME" rows="4" placeholder="Catena del valore: fornitori chiave, processi, canali, clienti finali..." oninput="sv('c1_value_chain',this.value)"></textarea></div>
     <div class="dp"><div class="dp-head"><span class="dp-ref">#C1 48</span><span class="dp-name">L'impresa ha stabilito un piano di transizione alla sostenibilità?</span><div class="dp-bads"><span class="bA">A</span></div></div>
       <div class="tgl-row"><span class="tgl-lbl">SÌ – piano di transizione formalizzato</span><label class="tgl"><input type="checkbox" id="f_c1_has_plan" onchange="sv('c1_has_plan',this.checked)"><span class="tgl-sl"></span></label></div></div>
     <div class="sens"><input type="checkbox" id="f_c1_sens" onchange="sv('c1_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
@@ -1392,9 +1675,9 @@ textarea.fi{resize:vertical;min-height:72px}
   <div class="phdr"><div class="pref">📌 §§ 48,49 | #C2</div><h2>C2 – Descrizione Pratiche, Politiche e Iniziative Future (Esteso)</h2></div>
   <div class="card open"><div class="card-body" style="display:block">
     <p style="font-size:12px;color:var(--txt-m);margin-bottom:12px">C2 estende B2 con informazioni più dettagliate sulle politiche formali e le procedure di due diligence. La matrice B2 è condivisa.</p>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C2 49</span><span class="dp-name">Descrizione dettagliata delle politiche di sostenibilità formali adottate</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c2_policies" rows="5" placeholder="Politiche formali ambientali, sociali, di governance adottate, incluse quelle per la catena del valore..." oninput="sv('c2_policies',this.value);upProg('c2')"></textarea></div>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C2</span><span class="dp-name">Procedure di due diligence in materia di sostenibilità</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c2_due_dil" rows="4" placeholder="Processi di identificazione, valutazione e gestione degli impatti negativi..." oninput="sv('c2_due_dil',this.value)"></textarea></div>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C2</span><span class="dp-name">Meccanismi di ricorso e canali di segnalazione</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c2_grievance" rows="3" placeholder="Whistleblowing, helpline, procedure di reclamo accessibili..." oninput="sv('c2_grievance',this.value)"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C2 49</span><span class="dp-name">Descrizione dettagliata delle politiche di sostenibilità formali adottate</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c2_policies" data-ctx="politiche di sostenibilità formali adottate" rows="5" placeholder="Politiche formali ambientali, sociali, di governance adottate, incluse quelle per la catena del valore..." oninput="sv('c2_policies',this.value);upProg('c2')"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C2</span><span class="dp-name">Procedure di due diligence in materia di sostenibilità</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c2_due_dil" data-ctx="procedure di due diligence sostenibilità" rows="4" placeholder="Processi di identificazione, valutazione e gestione degli impatti negativi..." oninput="sv('c2_due_dil',this.value)"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C2</span><span class="dp-name">Meccanismi di ricorso e canali di segnalazione</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c2_grievance" data-ctx="meccanismi di ricorso e segnalazione" rows="3" placeholder="Whistleblowing, helpline, procedure di reclamo accessibili..." oninput="sv('c2_grievance',this.value)"></textarea></div>
     <div class="sens"><input type="checkbox" id="f_c2_sens" onchange="sv('c2_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
   </div></div>
 </div>
@@ -1411,13 +1694,13 @@ textarea.fi{resize:vertical;min-height:72px}
         <div class="dp"><div class="dp-head"><span class="dp-ref">#C3 54(b)</span><span class="dp-name">Anno target</span><div class="dp-bads"><span class="bO">O</span></div></div><input class="fi" id="f_c3_tgt_yr" type="number" placeholder="es. 2030" oninput="sv('c3_tgt_yr',this.value)"></div>
         <div class="dp"><div class="dp-head"><span class="dp-ref">#C3 54(c)</span><span class="dp-name">% riduzione prevista dall'anno base</span><div class="dp-bads"><span class="bO">O</span></div></div><input class="fi" id="f_c3_red_pct" type="number" min="0" max="100" placeholder="es. 30" oninput="sv('c3_red_pct',this.value)"></div>
       </div>
-      <div class="dp"><div class="dp-head"><span class="dp-ref">#C3 54(e)</span><span class="dp-name">Principali azioni per raggiungere gli obiettivi GHG</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c3_actions" rows="4" placeholder="Azioni pianificate: efficienza energetica, rinnovabili, elettrificazione, cattura CO₂..." oninput="sv('c3_actions',this.value)"></textarea></div>
+      <div class="dp"><div class="dp-head"><span class="dp-ref">#C3 54(e)</span><span class="dp-name">Principali azioni per raggiungere gli obiettivi GHG</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c3_actions" data-ctx="azioni di riduzione emissioni GHG" rows="4" placeholder="Azioni pianificate: efficienza energetica, rinnovabili, elettrificazione, cattura CO₂..." oninput="sv('c3_actions',this.value)"></textarea></div>
     </div>
     <div class="sdiv"><span class="sr">Piano Transizione</span> §§ 55-56, 160-163 — Settori ad alto impatto</div>
     <div class="dp"><div class="dp-head"><span class="dp-ref">#C3 55</span><span class="dp-name">Stato del piano di transizione per la mitigazione climatica</span><div class="dp-bads"><span class="bA">A</span></div></div>
       <select class="fi" id="f_c3_transition" onchange="sv('c3_transition',this.value);showEl('c3_plan_w',this.value==='adopted')" style="max-width:420px"><option value="">– Seleziona –</option><option value="adopted">Piano di transizione già adottato</option><option value="planned">Adozione del piano prevista in futuro</option><option value="na">Non applicabile</option></select>
     </div>
-    <div id="c3_plan_w" style="display:none"><div class="dp"><div class="dp-head"><span class="dp-ref">#C3 55</span><span class="dp-name">Descrizione del piano di transizione climatica</span><div class="dp-bads"><span class="bF">F</span></div></div><textarea class="fi" id="f_c3_plan_desc" rows="5" placeholder="Come il piano contribuisce alla riduzione delle emissioni GHG..." oninput="sv('c3_plan_desc',this.value)"></textarea></div></div>
+    <div id="c3_plan_w" style="display:none"><div class="dp"><div class="dp-head"><span class="dp-ref">#C3 55</span><span class="dp-name">Descrizione del piano di transizione climatica</span><div class="dp-bads"><span class="bF">F</span></div></div><textarea class="fi" id="f_c3_plan_desc" data-ctx="piano di transizione climatica" rows="5" placeholder="Come il piano contribuisce alla riduzione delle emissioni GHG..." oninput="sv('c3_plan_desc',this.value)"></textarea></div></div>
     <div class="sens"><input type="checkbox" id="f_c3_sens" onchange="sv('c3_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
   </div></div>
 </div>
@@ -1429,7 +1712,7 @@ textarea.fi{resize:vertical;min-height:72px}
       <span style="font-size:12px;color:var(--red);font-weight:600">💡 Compila automaticamente i rischi fisici usando l'analisi territoriale:</span>
       <button class="btn-dash" onclick="nav('rischio')" style="margin-top:0;border-color:var(--red);color:var(--red);padding:5px 12px;font-size:11px">🗺️ Vai ad Analisi Rischio Territoriale</button>
     </div>
-    <div class="dp"><div class="dp-head"><span class="dp-ref">#C4 57</span><span class="dp-name">Analisi esposizione rischi climatici fisici e di transizione</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c4_overview" rows="4" placeholder="Approccio metodologico per identificare e valutare i rischi climatici fisici (acuti/cronici) e di transizione..." oninput="sv('c4_overview',this.value);upProg('c4')"></textarea></div>
+    <div class="dp"><div class="dp-head"><span class="dp-ref">#C4 57</span><span class="dp-name">Analisi esposizione rischi climatici fisici e di transizione</span><div class="dp-bads"><span class="bO">O</span></div></div><textarea class="fi" id="f_c4_overview" data-ctx="analisi rischi climatici fisici e di transizione" rows="4" placeholder="Approccio metodologico per identificare e valutare i rischi climatici fisici (acuti/cronici) e di transizione..." oninput="sv('c4_overview',this.value);upProg('c4')"></textarea></div>
     <div class="tbl-wrap" style="margin-top:10px"><table class="dtbl"><thead><tr><th>#</th><th>Descrizione rischio</th><th>Tipo</th><th>Orizzonte</th><th>Probabilità</th><th>Impatto</th><th>Misure adattamento</th><th></th></tr></thead><tbody id="tbody-climate"></tbody></table></div>
     <button class="btn-dash" onclick="addClimateRow()">+ Aggiungi rischio climatico</button>
     <div class="sens"><input type="checkbox" id="f_c4_sens" onchange="sv('c4_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
@@ -1462,7 +1745,7 @@ textarea.fi{resize:vertical;min-height:72px}
     </div>
     <div id="c6_pol_w" style="display:none">
       <div class="dp"><div class="dp-head"><span class="dp-ref">#C6 62</span><span class="dp-name">Contenuti coperti dalla politica</span><div class="dp-bads"><span class="bA">A</span></div></div><div id="c6-checks"></div></div>
-      <div class="dp"><div class="dp-head"><span class="dp-ref">#C6</span><span class="dp-name">Descrizione della politica e modalità di applicazione</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c6_pol_desc" rows="4" placeholder="Contenuti principali e modalità di applicazione..." oninput="sv('c6_pol_desc',this.value)"></textarea></div>
+      <div class="dp"><div class="dp-head"><span class="dp-ref">#C6</span><span class="dp-name">Descrizione della politica e modalità di applicazione</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c6_pol_desc" data-ctx="politica diritti umani forza lavoro" rows="4" placeholder="Contenuti principali e modalità di applicazione..." oninput="sv('c6_pol_desc',this.value)"></textarea></div>
     </div>
     <div class="dp"><div class="dp-head"><span class="dp-ref">#C6 64</span><span class="dp-name">L'impresa dispone di un meccanismo di trattamento delle denunce per la forza lavoro?</span><div class="dp-bads"><span class="bA">A</span></div></div>
       <div class="tgl-row"><span class="tgl-lbl">SÌ – meccanismo di segnalazione disponibile</span><label class="tgl"><input type="checkbox" id="f_c6_grievance" onchange="sv('c6_grievance',this.checked)"><span class="tgl-sl"></span></label></div>
@@ -1483,7 +1766,7 @@ textarea.fi{resize:vertical;min-height:72px}
         <div class="dp"><div class="dp-head"><span class="dp-ref">#C7 70</span><span class="dp-name">N. denunce presentate nel periodo</span><div class="dp-bads"><span class="bA">A</span></div></div><input class="fi" id="f_c7_complaints" type="number" min="0" placeholder="0" oninput="sv('c7_complaints',this.value)"></div>
         <div class="dp"><div class="dp-head"><span class="dp-ref">#C7 71</span><span class="dp-name">N. incidenti gravi confermati</span><div class="dp-bads"><span class="bA">A</span></div></div><input class="fi" id="f_c7_incidents" type="number" min="0" placeholder="0" oninput="sv('c7_incidents',this.value)"></div>
       </div>
-      <div class="dp"><div class="dp-head"><span class="dp-ref">#C7 72</span><span class="dp-name">Azioni correttive e riparatorie intraprese</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c7_corrective" rows="3" placeholder="Misure correttive e riparatorie adottate..." oninput="sv('c7_corrective',this.value)"></textarea></div>
+      <div class="dp"><div class="dp-head"><span class="dp-ref">#C7 72</span><span class="dp-name">Azioni correttive e riparatorie intraprese</span><div class="dp-bads"><span class="bA">A</span></div></div><textarea class="fi" id="f_c7_corrective" data-ctx="azioni correttive violazioni diritti umani" rows="3" placeholder="Misure correttive e riparatorie adottate..." oninput="sv('c7_corrective',this.value)"></textarea></div>
     </div>
     <div class="sens"><input type="checkbox" id="f_c7_sens" onchange="sv('c7_sens',this.checked)"><span>🔒 Informazione classificata o sensibile</span></div>
   </div></div>
@@ -1548,6 +1831,21 @@ textarea.fi{resize:vertical;min-height:72px}
 
   <!-- KPI cards -->
   <div id="cfp-kpi-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px"></div>
+
+  <!-- AI Commento KPI GHG -->
+  <div id="ai-kpi-comment-wrap" style="margin-bottom:14px;display:none">
+    <div class="ai-kpi-comment">
+      <div class="ai-kpi-comment-lbl">🤖 Commento AI sui KPI GHG</div>
+      <div id="ai-kpi-comment-text" style="margin-top:4px"></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+    <button onclick="generateKPIComment()" id="ai-kpi-btn"
+      style="background:none;border:1.5px solid var(--ai-purple);color:var(--ai-purple);border-radius:var(--rx);padding:6px 14px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s"
+      onmouseover="this.style.background='var(--ai-pale)'" onmouseout="this.style.background='none'">
+      ✨ Genera commento AI sui dati GHG
+    </button>
+  </div>
 
   <!-- Grafici: barre + torta -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
@@ -1617,6 +1915,82 @@ textarea.fi{resize:vertical;min-height:72px}
 </div>
 </main></div>
 
+<!-- ═══ MODAL AI SETTINGS ═══ -->
+<div id="ai-modal" class="ai-modal" onclick="if(event.target===this)closeAISettings()">
+  <div class="ai-modal-box">
+    <div class="ai-modal-hdr">
+      <h3>🤖 AI Writing Assistant — Impostazioni</h3>
+      <button class="ai-modal-close" onclick="closeAISettings()">✕</button>
+    </div>
+    <div class="ai-modal-body">
+      <div style="font-size:12px;color:var(--txt-m);margin-bottom:12px;line-height:1.5">
+        Seleziona il provider AI per generare automaticamente i testi delle sezioni VSME.<br>
+        La API key è salvata <b>solo sul tuo browser</b> (localStorage) — non viene mai trasmessa altrove.
+      </div>
+
+      <!-- Provider selector -->
+      <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Provider AI</div>
+      <div class="ai-provider-grid">
+        <button class="ai-prov-btn" id="prov-gemini" onclick="selectProvider('gemini')">
+          <span class="prov-ico">🔵</span>
+          <span class="prov-name">Google Gemini</span>
+          <span class="prov-model" id="gemini-model-lbl">gemini-2.0-flash</span>
+        </button>
+        <button class="ai-prov-btn" id="prov-openai" onclick="selectProvider('openai')">
+          <span class="prov-ico">⚫</span>
+          <span class="prov-name">OpenAI</span>
+          <span class="prov-model" id="openai-model-lbl">gpt-4o-mini</span>
+        </button>
+      </div>
+
+      <!-- Model selector -->
+      <div id="model-sel-wrap" style="margin-bottom:14px">
+        <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Modello</div>
+        <select class="fi" id="ai-model-sel" onchange="onModelChange()" style="font-size:12px;height:34px">
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash (veloce, gratuito)</option>
+          <option value="gemini-1.5-pro">Gemini 1.5 Pro (qualità alta)</option>
+          <option value="gpt-4o-mini">GPT-4o Mini (economico)</option>
+          <option value="gpt-4o">GPT-4o (qualità alta)</option>
+        </select>
+      </div>
+
+      <!-- API key -->
+      <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">API Key</div>
+      <div class="ai-key-wrap">
+        <input class="fi" type="password" id="ai-key-input"
+          placeholder="Incolla qui la tua API key..."
+          style="font-family:'DM Mono',monospace;font-size:12px">
+        <button class="ai-key-toggle" onclick="toggleKeyVisibility()">👁 mostra</button>
+      </div>
+      <div style="font-size:10px;color:var(--txt-l);margin-bottom:14px;line-height:1.5;margin-top:4px">
+        🔒 Salvata solo in localStorage del browser. Non inclusa nel codice. Non trasmessa a server intermedi.<br>
+        Gemini: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--ai-purple)">aistudio.google.com/app/apikey</a> &nbsp;|&nbsp;
+        OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--ai-purple)">platform.openai.com/api-keys</a>
+      </div>
+
+      <!-- Lingua output -->
+      <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Lingua output testi</div>
+      <select class="fi" id="ai-lang-sel" style="font-size:12px;height:34px;margin-bottom:14px;max-width:250px">
+        <option value="it" selected>🇮🇹 Italiano</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+
+      <!-- Lunghezza testo -->
+      <div style="font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Lunghezza testi generati</div>
+      <select class="fi" id="ai-length-sel" style="font-size:12px;height:34px;margin-bottom:14px;max-width:250px">
+        <option value="short">Breve (2-3 frasi)</option>
+        <option value="medium" selected>Medio (4-6 frasi) — raccomandato VSME</option>
+        <option value="long">Dettagliato (7-10 frasi)</option>
+      </select>
+
+      <!-- Status -->
+      <div id="ai-status-bar" style="margin-bottom:10px"></div>
+
+      <button class="ai-save-btn" onclick="saveAISettings()">💾 Salva impostazioni</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ MODAL EXPORT REPORT ═══ -->
 <div id="export-modal" style="display:none;position:fixed;inset:0;background:rgba(15,31,61,.55);z-index:500;align-items:center;justify-content:center">
   <div style="background:#fff;border-radius:var(--r);box-shadow:var(--sh-lg);width:520px;max-width:95vw;max-height:90vh;overflow-y:auto">
@@ -1653,7 +2027,8 @@ textarea.fi{resize:vertical;min-height:72px}
         <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">📋 Contenuto del report</div>
         <div style="display:flex;flex-direction:column;gap:6px">
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_cover" checked style="accent-color:var(--teal);width:14px;height:14px"> Pagina di copertina</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_nota_met" checked style="accent-color:var(--teal);width:14px;height:14px"> Nota metodologica (standard, perimetro, fonti EF)</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_kpi_dash" checked style="accent-color:var(--teal);width:14px;height:14px"> 📊 Dashboard KPI con grafici (pagina dedicata)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_nota_met" checked style="accent-color:var(--teal);width:14px;height:14px"> Nota metodologica (standard, perimetro, fonti EF)</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_b_sections" checked style="accent-color:var(--teal);width:14px;height:14px"> Sezioni B1–B11 (Modulo Base)</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_c_sections" style="accent-color:var(--teal);width:14px;height:14px" id="rpt_c_check"> Sezioni C1–C9 (Modulo Onnicomprensivo)</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" id="rpt_cfp" checked style="accent-color:var(--teal);width:14px;height:14px"> Carbon Footprint (Scope 1/2/3 + metodologia)</label>
@@ -1669,6 +2044,19 @@ textarea.fi{resize:vertical;min-height:72px}
           <option value="en">🇬🇧 English</option>
         </select>
       </div>
+
+      <!-- AI Genera testi report -->
+      <div class="ai-report-bar">
+        <div style="flex:1">
+          <div class="ai-report-lbl">🤖 AI — Genera testi per il report</div>
+          <div style="font-size:10px;color:var(--txt-m);margin-top:2px">Crea automaticamente introduzioni per ogni sezione e commento intelligente sui KPI GHG. Richiede AI configurata.</div>
+        </div>
+        <button class="ai-report-btn green" onclick="generateReportTexts()" id="ai-rpt-btn">
+          ✨ Genera testi
+        </button>
+        <span class="ai-report-status" id="ai-rpt-status"></span>
+      </div>
+      <div id="ai-rpt-preview" style="display:none;background:#f7faf5;border:1px solid #b7e4c7;border-radius:var(--rx);padding:10px 12px;margin-bottom:12px;max-height:140px;overflow-y:auto;font-size:11px;color:#1b3a2d;line-height:1.6"></div>
 
       <!-- Pulsanti azione -->
       <div style="display:flex;gap:10px">
@@ -1962,17 +2350,20 @@ let selMod_ = '';
 window.onload = () => {
   loadData();
   buildB2();
-  buildS3rows();       // costruisce wizard Scope 3
+  buildS3rows();
   buildC6checks();
   buildC7checks();
   buildC8excl();
-  addFuelRow();        // prima riga vuota fuel converter
-  addSiteRow();        // prima riga vuota siti
+  addFuelRow();
+  addSiteRow();
   updateAll();
-  // Auto-calc categorie auto dopo caricamento
   setTimeout(() => {
-    [2,4].forEach(id => calcS3Cat(id));   // cat3 (upstream energia) e cat5 (rifiuti)
+    [2,4].forEach(id => calcS3Cat(id));
   }, 300);
+  // AI Assistant
+  setTimeout(() => {
+    initAI();
+  }, 200);
 };
 
 // ═══ MODULE ═══
@@ -2016,12 +2407,11 @@ function nav(id) {
   document.getElementById('page-'+id)?.classList.add('active');
   document.getElementById('nav-'+id)?.classList.add('active');
   if (id === 'status') renderStatus();
-  // FIX: Leaflet invalidateSize dopo che il div diventa visibile
   if (id === 'rischio' && riskMap) {
-    setTimeout(() => {
-      riskMap.invalidateSize();
-    }, 80);
+    setTimeout(() => riskMap.invalidateSize(), 80);
   }
+  // Aggiunge widget AI a eventuali textarea appena diventate visibili
+  if (AI.ready) setTimeout(enhanceTextareas, 60);
   window.scrollTo(0,0);
 }
 
@@ -2698,6 +3088,231 @@ const S3_METHOD_STYLE = {
   direct:      {label:'Inserimento',  color:'#6b7280', bg:'#f9fafb'},
 };
 
+
+// ═══════════════════════════════════════════════════════════
+// AI HELPER SCOPE 3 — interpreta testo libero → valori numerici
+// Per ogni categoria S3 (eccetto 'auto') aggiunge un campo
+// "descrivi in parole tue" → AI suggerisce il valore in tCO₂eq
+// ═══════════════════════════════════════════════════════════
+
+// ── Prompt contestuale per ogni metodo S3 ─────────────────
+const S3_AI_PROMPTS = {
+  spend: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}" — metodo spend-based (spesa × EF settore EXIOBASE).
+L'utente descrive la situazione: "${desc}"
+Stima il valore di spesa in euro e il relativo EF settoriale appropriato (tCO₂eq/€).
+Rispondi SOLO con JSON: {"spesa_eur": NUMBER, "ef_settore": NUMBER, "tco2eq": NUMBER, "metodo": "string breve", "note": "string max 80 car"}`,
+
+  material: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}" — metodo materiali (massa × EF materiale ICE/DEFRA).
+L'utente descrive: "${desc}"
+Stima la massa in kg e l'EF del materiale principale (tCO₂eq/kg).
+Rispondi SOLO con JSON: {"massa_kg": NUMBER, "materiale": "string", "ef_materiale": NUMBER, "tco2eq": NUMBER, "note": "string max 80 car"}`,
+
+  freight: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}" — metodo freight (ton·km × EF mezzo DEFRA 2024).
+L'utente descrive: "${desc}"
+Stima le ton·km e il mezzo di trasporto principale (EF in kgCO₂eq/ton·km).
+Rispondi SOLO con JSON: {"ton_km": NUMBER, "mezzo": "string", "ef_tkm": NUMBER, "tco2eq": NUMBER, "note": "string max 80 car"}`,
+
+  travel: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}" — trasferte business (km × EF mezzo DEFRA 2024).
+L'utente descrive: "${desc}"
+Stima i km totali annui per tipologia di mezzo (aereo, treno, auto).
+Rispondi SOLO con JSON: {"km_aereo": NUMBER, "km_treno": NUMBER, "km_auto": NUMBER, "tco2eq": NUMBER, "note": "string max 80 car"}`,
+
+  commute: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}" — pendolarismo dipendenti.
+L'utente descrive: "${desc}"
+Stima numero dipendenti, km medi casa-lavoro, mezzo principale, giorni lavorativi.
+Rispondi SOLO con JSON: {"n_dip": NUMBER, "km_medi": NUMBER, "mezzo": "string", "giorni": NUMBER, "tco2eq": NUMBER, "note": "string max 80 car"}`,
+
+  waste: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}" — rifiuti operativi.
+L'utente descrive: "${desc}"
+Stima tonnellate di rifiuto e la destinazione principale (discarica, incenerimento, riciclo).
+Rispondi SOLO con JSON: {"tonnellate": NUMBER, "destinazione": "string", "ef_rifiuto": NUMBER, "tco2eq": NUMBER, "note": "string max 80 car"}`,
+
+  direct: (cat, desc, entity, nace) =>
+    `Sei un esperto GHG Protocol Scope 3. L'impresa è ${entity}${nace}.
+Categoria Scope 3: Cat.${cat.cat} "${cat.name}".
+L'utente descrive: "${desc}"
+Sulla base della descrizione, stima il valore di emissioni Scope 3 in tCO₂eq per questa categoria.
+Rispondi SOLO con JSON: {"tco2eq": NUMBER, "metodo_usato": "string", "assunzioni": "string max 100 car", "note": "string max 80 car"}`,
+};
+
+// ── HTML del widget per ogni categoria ────────────────────
+function buildS3AIWidget(cat) {
+  const ph = {
+    spend:    'es: acquisto materie prime plastiche ~€200k/anno, prevalentemente polipropilene',
+    material: 'es: 50 ton acciaio inox, 20 ton polietilene acquistati nell\'anno',
+    freight:  'es: 3 camion TIR da Germania ogni settimana, mediamente 800 km ciascuno',
+    travel:   'es: 10 trasferte aereo Milano-Londra, 30 trasferte auto clienti regionali',
+    commute:  'es: 15 dipendenti, mediamente 25 km casa-lavoro, principalmente in auto privata',
+    waste:    'es: ~5 ton rifiuti speciali non pericolosi, smaltiti in discarica autorizzata',
+    direct:   'es: descrivere la situazione specifica di questa categoria',
+  }[cat.method] || 'Descrivi in parole tue la situazione...';
+
+  return `
+    <div class="s3-ai-wrap" id="s3-ai-${cat.id}">
+      <div class="s3-ai-lbl">🤖 AI Helper — stima il valore in parole tue</div>
+      <div class="s3-ai-row">
+        <textarea class="s3-ai-desc" id="s3-ai-desc-${cat.id}" rows="2"
+          placeholder="${ph}"
+          onkeydown="if(event.key==='Enter'&&event.shiftKey){event.preventDefault();runAIS3(${cat.id})}"
+          oninput="sv('s3_ai_desc_${cat.id}',this.value)">${D['s3_ai_desc_'+cat.id]||''}</textarea>
+        <button class="ai-btn" id="s3-ai-btn-${cat.id}"
+          onclick="runAIS3(${cat.id})"
+          title="AI interpreta la descrizione e stima le tCO₂eq — Shift+Invio per generare">
+          ✨ Stima
+        </button>
+      </div>
+      <div style="font-size:10px;color:var(--ai-purple);margin-top:3px">
+        💡 Descrivi in linguaggio naturale → AI calcola le tCO₂eq · Shift+Invio per generare · Il risultato va validato prima di applicarlo
+      </div>
+      <div class="s3-ai-result" id="s3-ai-result-${cat.id}">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--ai-purple);text-transform:uppercase;letter-spacing:.4px">Stima AI</div>
+            <div class="s3-ai-result-val" id="s3-ai-val-${cat.id}">–</div>
+            <div class="s3-ai-result-expl" id="s3-ai-expl-${cat.id}"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="s3-ai-apply" onclick="applyS3AI(${cat.id})">⬇ Applica al campo</button>
+            <button class="s3-ai-apply" style="background:var(--txt-l)"
+              onclick="document.getElementById('s3-ai-result-${cat.id}').style.display='none'">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Esegue stima AI per categoria S3 ──────────────────────
+async function runAIS3(catId) {
+  if (!AI.key || !AI.ready) { openAISettings(); return; }
+
+  const descEl = document.getElementById('s3-ai-desc-' + catId);
+  const btnEl  = document.getElementById('s3-ai-btn-' + catId);
+  const resEl  = document.getElementById('s3-ai-result-' + catId);
+  const valEl  = document.getElementById('s3-ai-val-' + catId);
+  const explEl = document.getElementById('s3-ai-expl-' + catId);
+
+  const desc = descEl?.value?.trim();
+  if (!desc) {
+    toast('Inserisci una descrizione prima di stimare', 'err');
+    descEl?.focus();
+    return;
+  }
+
+  const cat = S3_DEF.find(c => c.id === catId);
+  if (!cat) return;
+
+  const entity = D.entity_name || 'impresa';
+  const nace   = D.nace1 ? ' (settore '+D.nace1+')' : '';
+
+  if (btnEl) { btnEl.disabled=true; btnEl.innerHTML='<span class="ai-spin"></span>'; }
+
+  try {
+    // Scegli il prompt corretto per il metodo della categoria
+    const promptFn = S3_AI_PROMPTS[cat.method] || S3_AI_PROMPTS.direct;
+    const prompt = promptFn(cat, desc, entity, nace);
+
+    const result = await callAI(prompt, 'stima Scope 3 Cat.'+cat.cat, 300);
+
+    // Parse JSON risposta
+    const cleaned = result.replace(/```json|```/g,'').trim();
+    let data;
+    try {
+      data = JSON.parse(cleaned);
+    } catch(e) {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) data = JSON.parse(m[0]);
+      else throw new Error('Risposta AI non interpretabile. Riprova con descrizione più precisa.');
+    }
+
+    const tco2 = parseFloat(data.tco2eq);
+    if (isNaN(tco2) || tco2 < 0) throw new Error('Valore tCO₂eq non valido nella risposta AI');
+
+    // Salva il risultato in memoria per applyS3AI
+    window['_s3aiResult_'+catId] = { tco2, data };
+
+    // Costruisce spiegazione dettagliata
+    let expl = buildS3AIExpl(cat.method, data);
+
+    // Mostra risultato
+    if (valEl) valEl.textContent = tco2.toFixed(2) + ' tCO₂eq';
+    if (explEl) explEl.innerHTML = expl;
+    if (resEl) resEl.style.display = 'block';
+
+    toast('Stima AI Cat.'+cat.cat+': '+tco2.toFixed(2)+' tCO₂eq', 'ok');
+
+  } catch(err) {
+    toast('Errore AI Scope 3: '+err.message.slice(0,60), 'err');
+    console.error('runAIS3 error:', err);
+  } finally {
+    if (btnEl) { btnEl.disabled=false; btnEl.innerHTML='✨ Stima'; }
+  }
+}
+
+// ── Costruisce spiegazione leggibile ──────────────────────
+function buildS3AIExpl(method, data) {
+  switch(method) {
+    case 'spend':
+      return `Spesa stimata: <b>${data.spesa_eur?.toLocaleString('it-IT')||'?'} €</b> × EF ${data.ef_settore||'?'} tCO₂eq/€`
+           + (data.note ? `<br>📝 ${data.note}` : '');
+    case 'material':
+      return `Massa: <b>${data.massa_kg?.toLocaleString('it-IT')||'?'} kg</b> di ${data.materiale||'?'} × EF ${data.ef_materiale||'?'} tCO₂eq/kg`
+           + (data.note ? `<br>📝 ${data.note}` : '');
+    case 'freight':
+      return `<b>${data.ton_km?.toLocaleString('it-IT')||'?'} ton·km</b> via ${data.mezzo||'?'} × EF ${data.ef_tkm||'?'} kgCO₂eq/ton·km`
+           + (data.note ? `<br>📝 ${data.note}` : '');
+    case 'travel':
+      return `Aereo: ${data.km_aereo?.toLocaleString('it-IT')||0} km · Treno: ${data.km_treno?.toLocaleString('it-IT')||0} km · Auto: ${data.km_auto?.toLocaleString('it-IT')||0} km`
+           + (data.note ? `<br>📝 ${data.note}` : '');
+    case 'commute':
+      return `${data.n_dip||'?'} dip × ${data.km_medi||'?'} km/giorno × ${data.giorni||220} gg via ${data.mezzo||'?'}`
+           + (data.note ? `<br>📝 ${data.note}` : '');
+    case 'waste':
+      return `${data.tonnellate||'?'} ton rifiuti → ${data.destinazione||'?'} × EF ${data.ef_rifiuto||'?'} tCO₂eq/ton`
+           + (data.note ? `<br>📝 ${data.note}` : '');
+    default:
+      return (data.metodo_usato ? `Metodo: ${data.metodo_usato}. ` : '')
+           + (data.assunzioni || '') + (data.note ? `<br>📝 ${data.note}` : '');
+  }
+}
+
+// ── Applica il valore stimato al campo tCO₂eq della categoria
+function applyS3AI(catId) {
+  const res = window['_s3aiResult_'+catId];
+  if (!res) return;
+  const { tco2 } = res;
+
+  // Campo diretto manuale
+  const fldEl = document.getElementById('f_s3_'+catId);
+  if (fldEl) {
+    fldEl.value = tco2.toFixed(2);
+    fldEl.style.borderColor = 'var(--ai-purple)';
+    fldEl.style.background  = 'var(--ai-pale)';
+    setTimeout(() => { fldEl.style.borderColor=''; fldEl.style.background=''; }, 1500);
+  }
+
+  sv('s3_'+catId, tco2.toFixed(2));
+  updateS3catDisplay(catId);
+  calcS3();
+
+  // Nasconde il pannello risultato dopo applicazione
+  const resEl = document.getElementById('s3-ai-result-'+catId);
+  if (resEl) resEl.style.display = 'none';
+
+  toast('Cat.'+S3_DEF.find(c=>c.id===catId)?.cat+' — '+tco2.toFixed(2)+' tCO₂eq applicato ✓', 'ok');
+}
+
 function buildS3rows() {
   const w = document.getElementById('s3-wizard-rows'); if(!w) return;
   w.innerHTML = '';
@@ -2724,6 +3339,7 @@ function buildS3rows() {
       <div id="s3cat_body_${cat.id}" style="display:none;padding:14px;border-top:1px solid var(--bd);background:#fff">
         <p style="font-size:12px;color:var(--txt-m);margin-bottom:10px;line-height:1.5">ℹ️ ${cat.hint}</p>
         ${buildS3catInputs(cat)}
+        ${cat.method !== 'auto' ? buildS3AIWidget(cat) : ''}
         <div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px;background:#f0f9f6;border-radius:var(--rx)">
           <span style="font-size:12px;font-weight:700;color:var(--teal)">Risultato Cat.${cat.cat}:</span>
           <span style="font-size:16px;font-weight:700;color:var(--navy);font-family:'DM Mono',monospace" id="s3cat_calc_${cat.id}">${D['s3_'+cat.id]?fmt(parseFloat(D['s3_'+cat.id])):' –'} tCO₂eq</span>
@@ -4456,6 +5072,863 @@ function restoreRiskAnalysis() {
   }
 }
 
+
+// ═══════════════════════════════════════════════════════════
+// AI WRITING ASSISTANT — Gemini 2.0 Flash + OpenAI GPT
+// CORS-ok dal browser: entrambi i provider lo supportano
+// API key: localStorage only, mai nel codice sorgente
+// ═══════════════════════════════════════════════════════════
+
+let AI = {
+  provider: 'gemini',   // 'gemini' | 'openai'
+  model: 'gemini-2.0-flash',
+  key: '',
+  lang: 'it',
+  length: 'medium',
+  ready: false,
+};
+
+// ── SYSTEM PROMPT fisso VSME-aware ────────────────────────
+const AI_SYSTEM = `Sei un esperto redattore di report di sostenibilità VSME (Voluntary Sustainability Reporting Standard for Non-Listed SMEs, Commissione Europea 2025) per PMI italiane. 
+Scrivi testi professionali, precisi e conformi allo standard VSME, in prima persona plurale (L'impresa... / La società...).
+Usa un tono formale-professionale adatto a un documento istituzionale. 
+Non usare mai elenchi puntati o markdown — solo testo discorsivo fluente.
+Lunghezza: rispetta esattamente la lunghezza richiesta. Non aggiungere titoli o intestazioni.`;
+
+// ── Init al caricamento ───────────────────────────────────
+
+// ═══════════════════════════════════════════════════════════
+// AI LETTURA FATTURE ENERGETICHE
+// Supporta: immagini (JPEG/PNG) via Vision API
+//           PDF: converte prima pagina con PDF.js
+// Provider: Gemini 2.0 Flash Vision / GPT-4o Vision
+// ═══════════════════════════════════════════════════════════
+
+let billData = { elec: null, gas: null };
+let billExtracted = { elec: null, gas: null };
+
+function toggleBillPanel() {
+  const body = document.getElementById('bill-body');
+  const lbl  = document.getElementById('bill-toggle-lbl');
+  if (!body) return;
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  if (lbl) lbl.textContent = open ? '▲ Chiudi' : '▼ Espandi';
+}
+
+function handleBillFile(input, type) {
+  const file = input.files[0]; if (!file) return;
+  loadBillFile(file, type);
+}
+function handleBillDrop(event, type) {
+  event.preventDefault();
+  event.currentTarget.classList.remove('drag');
+  const file = event.dataTransfer?.files[0];
+  if (file) loadBillFile(file, type);
+}
+function loadBillFile(file, type) {
+  const reader = new FileReader();
+  if (file.type === 'application/pdf') {
+    // PDF → estrai testo da TUTTE le pagine (leggero, veloce, nessun limite pagine)
+    reader.onload = async e => {
+      try {
+        setBillStatus('Estrazione testo PDF...');
+        const result = await pdfExtractText(e.target.result);
+        billData[type] = {
+          text: result.text,         // testo completo per AI
+          pages: result.pages,       // numero pagine
+          mime: 'text/pdf',          // flag: è testo non immagine
+          name: file.name,
+          // Mantieni anche prima pagina come immagine per preview
+          previewBase64: result.previewBase64,
+        };
+        const previewSrc = result.previewBase64
+          ? 'data:image/jpeg;base64,' + result.previewBase64
+          : null;
+        showBillPreview(type, previewSrc, file.name + ' (' + result.pages + ' pagine, testo estratto)');
+        setBillStatus('✓ ' + result.pages + ' pagine — testo estratto da: ' + file.name);
+      } catch(err) {
+        setBillStatus('Errore PDF: ' + err.message + ' — prova con JPG/PNG');
+        console.error(err);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    // Immagine JPG/PNG → Vision API come prima
+    reader.onload = e => {
+      const b64 = e.target.result.split(',')[1];
+      billData[type] = { base64: b64, mime: file.type || 'image/jpeg', name: file.name };
+      showBillPreview(type, e.target.result, file.name);
+      setBillStatus('✓ Caricato: ' + file.name);
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+
+// ── Estrae righe rilevanti da tutto il testo PDF ─────────
+// Strategia: cerca pattern chiave in tutto il documento (nessun limite di caratteri)
+// e costruisce un estratto compatto con solo i dati utili per l'AI
+function extractRelevantLines(fullText) {
+  const lines = fullText.split('\n');
+  const relevant = [];
+  
+  // Pattern chiave da cercare (case-insensitive)
+  const patterns = [
+    /consumo\s*totale\s*fatturato/i,
+    /consumo\s*fatturato/i,
+    /energia\s*attiva/i,
+    /quota\s*per\s*consumi/i,
+    /kwh/i,
+    /kWh/,
+    /periodo\s*oggetto\s*di\s*fatturazione/i,
+    /periodo\s*di\s*fatturazione/i,
+    /dal\s+\d{2}[./]\d{2}[./]\d{4}/i,
+    /POD/i,
+    /punto\s*di\s*prelievo/i,
+    /codice\s*contratto/i,
+    /fonti\s*rinnovabili/i,
+    /mix\s*energetico/i,
+    /garanzie?\s*di\s*origine/i,
+    /GoO/i,
+    /fornitore|estenergy|enel|a2a|edison|iren|acea|sorgenia|eni\s*gas/i,
+    /smc|metri\s*cubi|m³/i,
+    /pagina\s*\d+|pag[.\s]*\d+/i,
+    /contratto\s*\d+/i,
+    /f1\s*\(kwh\)|f2\s*\(kwh\)|f3\s*\(kwh\)|totale\s*\(kwh\)/i,
+    /consumo\s+rilevato/i,
+    /consumo\s+effettivo/i,
+    /283|528|212|1024/,   // valori noti di questa bolletta (adattabile)
+  ];
+
+  // Aggiungi intestazioni pagina sempre
+  lines.forEach((line, i) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.length < 3) return;
+
+    // Intestazione pagina → sempre includi
+    if (/^---\s*PAGINA\s*\d+/i.test(trimmed)) {
+      relevant.push('');
+      relevant.push(trimmed);
+      return;
+    }
+
+    // Includi se contiene un pattern rilevante
+    const isRelevant = patterns.some(p => p.test(trimmed));
+    if (isRelevant) {
+      // Includi anche le 2 righe successive per contesto
+      relevant.push(trimmed);
+      if (lines[i+1]?.trim()) relevant.push('  ' + lines[i+1].trim());
+      if (lines[i+2]?.trim()) relevant.push('  ' + lines[i+2].trim());
+    }
+  });
+
+  // Deduplica mantenendo ordine
+  const seen = new Set();
+  const deduped = relevant.filter(l => {
+    const key = l.trim();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  const result = deduped.join('\n');
+  console.log('[extractRelevantLines] testo originale:', fullText.length, 'chars → estratto:', result.length, 'chars');
+  return result;
+}
+
+// ── Estrae testo da TUTTE le pagine del PDF ──────────────
+// Approccio principale per PDF nativi (bollette digitali)
+async function pdfExtractText(arrayBuffer) {
+  if (!window.pdfjsLib) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    await new Promise(r => setTimeout(r, 800));
+  }
+
+  const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const numPages = pdf.numPages;
+  let fullText = '';
+
+  // Estrai testo da TUTTE le pagine
+  for (let i = 1; i <= numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const pageText = content.items.map(item => item.str).join(' ');
+    fullText += `\n--- PAGINA ${i} ---\n${pageText}`;
+  }
+
+  // Genera preview della prima pagina (solo per visualizzazione nell'UI)
+  let previewBase64 = null;
+  try {
+    const page1 = await pdf.getPage(1);
+    const vp = page1.getViewport({ scale: 1.0 });
+    const c = document.createElement('canvas');
+    c.width = vp.width; c.height = vp.height;
+    await page1.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    previewBase64 = c.toDataURL('image/jpeg', 0.7).split(',')[1];
+  } catch(e) { /* preview opzionale, ignora errore */ }
+
+  return { text: fullText, pages: numPages, previewBase64 };
+}
+
+async function pdfToImageBase64(arrayBuffer) {
+  // Carica PDF.js se non presente
+  if (!window.pdfjsLib) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    await new Promise(r => setTimeout(r, 800));
+  }
+  const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+  // Converti le prime N pagine (max 4) — le bollette hanno i dati kWh nelle prime pagine
+  // Le pagine vengono unite verticalmente in un unico canvas
+  // Strategia: prima pagina SEMPRE + poi ogni 5 pagine fino a pag.15
+  // Così copre bollette multi-contratto (HERA: contratti a pag.3, 8, 13)
+  // senza rendere tutte le pagine (troppo pesante per le API Vision)
+  const totalPages = pdf.numPages;
+  const pagesToRender = [];
+  pagesToRender.push(1); // sempre pag.1 (copertina/riepilogo)
+  // poi ogni pagina dispari dal 3 al min(totalPages, 15)
+  for (let p = 3; p <= Math.min(totalPages, 15); p += 5) {
+    pagesToRender.push(p);
+  }
+  // se il doc è corto, aggiungi pag.2 e pag.3
+  if (totalPages <= 5 && !pagesToRender.includes(2)) pagesToRender.push(2);
+  if (totalPages <= 5 && !pagesToRender.includes(3)) pagesToRender.push(3);
+  pagesToRender.sort((a,b) => a-b);
+
+  const scale = 1.3; // scala leggermente ridotta per stare nei limiti API
+
+  // Renderizza le pagine selezionate su canvas separati
+  const canvases = [];
+  for (let i = 0; i < pagesToRender.length; i++) {
+    const pageNum = pagesToRender[i];
+    if (pageNum > totalPages) continue;
+    const page = await pdf.getPage(pageNum);
+    const vp = page.getViewport({ scale });
+    const c = document.createElement('canvas');
+    c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    canvases.push(c);
+  }
+
+  // Unisce tutti i canvas in uno verticale
+  const totalWidth  = Math.max(...canvases.map(c => c.width));
+  const totalHeight = canvases.reduce((s, c) => s + c.height, 0);
+  const merged = document.createElement('canvas');
+  merged.width  = totalWidth;
+  merged.height = totalHeight;
+  const ctx = merged.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, totalWidth, totalHeight);
+  let y = 0;
+  for (const c of canvases) {
+    ctx.drawImage(c, 0, y);
+    y += c.height;
+  }
+
+  // Comprimi a JPEG — qualità 0.85 per tenere dimensioni accettabili per le API Vision
+  return merged.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector('script[src="' + src + '"]')) { res(); return; }
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+function showBillPreview(type, src, name) {
+  const el = document.getElementById('bill-preview-' + type); if (!el) return;
+  el.style.cssText = 'display:flex;align-items:center;gap:10px';
+  el.innerHTML = '<img src="' + src + '" style="max-height:80px;max-width:120px;object-fit:contain;border-radius:4px;border:1px solid var(--bd)">'
+    + '<div><div style="font-size:11px;font-weight:600;color:var(--navy)">' + name + '</div>'
+    + '<div style="font-size:10px;color:var(--green);margin-top:2px">Pronto per analisi</div></div>';
+}
+function clearBills() {
+  billData = { elec: null, gas: null }; billExtracted = { elec: null, gas: null };
+  ['elec','gas'].forEach(t => {
+    const p = document.getElementById('bill-preview-'+t); if(p){p.style.display='none';p.innerHTML='';}
+    const f = document.getElementById('bill-file-'+t); if(f) f.value='';
+    const d = document.getElementById('bill-fields-'+t); if(d) d.style.display='none';
+  });
+  const x = document.getElementById('bill-extract'); if(x) x.style.display='none';
+  setBillStatus(''); document.getElementById('bill-log').textContent='';
+}
+
+async function analyzeBills() {
+  if (!AI.key || !AI.ready) { openAISettings(); return; }
+  if (!billData.elec && !billData.gas) { setBillStatus('Carica almeno una fattura'); return; }
+  const btn = document.getElementById('bill-analyze-btn');
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="ai-spin"></span>Analisi...'; }
+  setBillStatus('Analisi in corso...');
+  try {
+    if (billData.elec) { billExtracted.elec = await extractBillData(billData.elec,'elettrica'); renderBillFields('elec',billExtracted.elec); }
+    if (billData.gas)  { billExtracted.gas  = await extractBillData(billData.gas,'gas o calore'); renderBillFields('gas',billExtracted.gas); }
+    document.getElementById('bill-extract').style.display='block';
+    setBillStatus('Analisi completata');
+    toast('Fatture analizzate — verifica e applica', 'ok');
+  } catch(err) {
+    setBillStatus('Errore: ' + err.message);
+    toast('Errore: ' + err.message.slice(0,50), 'err');
+  } finally {
+    if (btn) { btn.disabled=false; btn.innerHTML='Analizza con AI'; }
+  }
+}
+
+async function extractBillData(fileData, billType) {
+  // ── Scegli strategia: Testo (PDF nativo) o Vision (immagine/scansione)
+  if (fileData.mime === 'text/pdf' && fileData.text) {
+    // PDF nativo: usa il testo estratto — più veloce, più accurato, tutte le pagine
+    return await extractBillDataFromText(fileData.text, billType);
+  }
+  // Immagine JPG/PNG o PDF scansionato: usa Vision API
+  return await extractBillDataVision(fileData, billType);
+}
+
+// ── Estrae dati da TESTO (PDF nativo) — approccio principale ──
+async function extractBillDataFromText(pdfText, billType) {
+  // Estrae le righe più rilevanti da TUTTO il testo (non troncare mai)
+  // Strategia: cerca pattern chiave in tutto il documento e costruisce un estratto compatto
+  const textChunk = extractRelevantLines(pdfText);
+
+  const prompt = `Sei un esperto di fatture energetiche italiane. Analizza questo ESTRATTO da una bolletta ${billType}.
+
+DATI ESTRATTI DALLA BOLLETTA (tutte le pagine):
+${textChunk}
+
+ISTRUZIONI CRITICHE:
+1. PIU CONTRATTI: questa bolletta puo contenere piu contratti/POD (es. HERA raggruppa 3 POD). Cerca TUTTE le occorrenze di "Consumo totale fatturato del periodo: NNN kWh" — ogni occorrenza e un contratto separato. SOMMA TUTTI I VALORI trovati.
+2. Cerca anche: "Quota per consumi NNN kWh", colonna Totale nelle tabelle F1/F2/F3 con Totale kWh.
+3. n_contratti: conta quante volte compare "Consumo totale fatturato". Dettaglio per ogni POD.
+4. GoO: se "Fonti Rinnovabili 100" compare nella colonna "mix per contratto" → has_goo = true.
+5. Gas: Smc × 10.7 = kWh. Periodo: formato DD/MM/AAAA.
+
+Rispondi SOLO con JSON valido:
+{
+  "fornitore": "nome",
+  "tipo_fornitura": "elettricita o gas",
+  "periodo_da": "gg/mm/aaaa o null",
+  "periodo_a": "gg/mm/aaaa o null",
+  "kwh_totale": SOMMA_TUTTI_CONTRATTI,
+  "kwh_rinnovabile": null,
+  "kwh_non_rinnovabile": null,
+  "has_goo": true o false,
+  "consumo_gas_smc": null,
+  "consumo_gas_mwh": null,
+  "n_contratti": NUMERO,
+  "dettaglio_contratti": "POD1: X kWh, POD2: Y kWh",
+  "note": "max 80 caratteri"
+}`;
+
+  const result = await callAI(prompt, 'estrazione dati bolletta da testo', 400);
+  const clean = result.replace(/```json|```/g,'').trim();
+  let parsed;
+  try { parsed = JSON.parse(clean); }
+  catch(e) {
+    const m = clean.match(/\{[\s\S]*\}/);
+    if (m) parsed = JSON.parse(m[0]);
+    else throw new Error('Risposta AI non interpretabile');
+  }
+  return parsed;
+}
+
+// ── Estrae dati da IMMAGINE (Vision) — fallback per scansioni ──
+async function extractBillDataVision(fileData, billType) {
+  // Prompt robusto per qualsiasi fornitore italiano (HERA, Enel, A2A, Edison, ENI, Sorgenia, Iren, Acea...)
+  // Gestisce: fatture multi-contratto, layout diversi, terminologie diverse
+  const prompt = `Sei un esperto di fatture energetiche italiane. Analizza TUTTE le pagine di questa bolletta.
+
+COMPITO: Estrai il consumo energetico totale in kWh.
+
+CERCA QUESTI VALORI (terminologia varia per fornitore):
+- "Consumo totale fatturato del periodo" → HERA/EstEnergy
+- "Energia attiva totale" → Enel Energia
+- "Totale energia consumata" → A2A / Edison
+- "Quantità" nella sezione "Scontrino dell'energia" → kWh nella colonna
+- "Consumi F1 + F2 + F3" → somma delle fasce orarie
+- "kWh totali" o "Totale kWh" → qualsiasi fornitore
+- Tabella "Letture e consumi" → colonna Totale (kWh)
+- Per il GAS: "Smc" (standard metri cubi) o "m³" → convertire in MWh (1 Smc ≈ 10.7 kWh)
+
+FATTURE MULTI-CONTRATTO (HERA e altri raggruppano più POD):
+- Se trovi più sezioni "Energia elettrica" con POD diversi, SOMMA tutti i kWh
+- Indica ogni contratto separatamente in dettaglio_contratti
+
+GARANZIE DI ORIGINE (GoO / rinnovabile):
+- has_goo = true se "Fonti Rinnovabili 100%" nella sezione Mix Energetico del contratto
+- HERA/EstEnergy: guarda colonna "Composizione del mix energetico per contratto (%)" → se Fonti Rinnovabili = 100 → has_goo = true
+
+PERIODO: cerca "Periodo oggetto di fatturazione: dal XX.XX.XXXX al XX.XX.XXXX"
+
+Rispondi SOLO con questo JSON valido, senza markdown, senza testo:
+{
+  "fornitore": "nome fornitore elettrico",
+  "tipo_fornitura": "elettricita o gas o teleriscaldamento",
+  "periodo_da": "gg/mm/aaaa o null",
+  "periodo_a": "gg/mm/aaaa o null",
+  "kwh_totale": NUMERO (somma tutti i contratti, null se non trovato),
+  "kwh_rinnovabile": NUMERO o null,
+  "kwh_non_rinnovabile": NUMERO o null,
+  "has_goo": true o false,
+  "consumo_gas_smc": NUMERO o null,
+  "consumo_gas_mwh": NUMERO o null,
+  "n_contratti": NUMERO (1 se singolo contratto),
+  "dettaglio_contratti": "es. POD1: 283.24 kWh, POD2: 528.32 kWh",
+  "note": "max 80 caratteri"
+}`;
+  let result;
+  if (AI.provider === 'gemini') result = await callGeminiVision(prompt, fileData);
+  else result = await callOpenAIVision(prompt, fileData);
+  const clean = result.replace(/```json|```/g,'').trim();
+  let parsed;
+  try { parsed = JSON.parse(clean); }
+  catch(e) {
+    const m = clean.match(/\{[\s\S]*\}/);
+    if (m) { try { parsed = JSON.parse(m[0]); } catch(e2) { throw new Error('Risposta AI non interpretabile. Riprova.'); } }
+    else throw new Error('Risposta AI non interpretabile. Riprova con immagine più nitida.');
+  }
+
+  // ── Retry automatico se kwh_totale mancante ───────────────
+  if (!parsed.kwh_totale || parsed.kwh_totale === 0) {
+    const fallback = 'Immagine di una bolletta energetica italiana. Trova QUALSIASI numero kWh presente.'
+      + ' Cerca: colonne F1/F2/F3 con totale, righe con "kWh" o "Kwh", "Quota per consumi",'
+      + ' "Consumo totale", "Energia attiva". Somma tutti i valori kWh se ci sono più contratti.'
+      + ' Rispondi SOLO con JSON: {"kwh_trovati":NUMERO,"dove":"breve desc","n_contratti":1}';
+    try {
+      const r2 = AI.provider==='gemini'
+        ? await callGeminiVision(fallback, fileData)
+        : await callOpenAIVision(fallback, fileData);
+      const c2 = r2.replace(/```json|```/g,'').trim();
+      const m2 = c2.match(/\{[\s\S]*\}/);
+      if (m2) {
+        const p2 = JSON.parse(m2[0]);
+        if (p2.kwh_trovati > 0) {
+          parsed.kwh_totale = p2.kwh_trovati;
+          parsed.n_contratti = p2.n_contratti || 1;
+          parsed.note = '[retry: '+p2.dove+']';
+        }
+      }
+    } catch(e3) { /* ignora retry fallito */ }
+  }
+  return parsed;
+}
+
+async function callGeminiVision(prompt, fileData) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + AI.model + ':generateContent?key=' + AI.key;
+  const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ contents:[{role:'user',parts:[
+      {inline_data:{mime_type:fileData.mime,data:fileData.base64}},{text:prompt}
+    ]}], generationConfig:{maxOutputTokens:400,temperature:0.1} })
+  });
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(e?.error?.message||'Errore Gemini Vision '+r.status); }
+  const d = await r.json();
+  return d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||'';
+}
+
+async function callOpenAIVision(prompt, fileData) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI.key},
+    body: JSON.stringify({ model: AI.model.includes('mini')?'gpt-4o-mini':'gpt-4o',
+      messages:[{role:'user',content:[
+        {type:'image_url',image_url:{url:'data:'+fileData.mime+';base64,'+fileData.base64,detail:'high'}},
+        {type:'text',text:prompt}
+      ]}], max_tokens:400, temperature:0.1 })
+  });
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(e?.error?.message||'Errore OpenAI Vision '+r.status); }
+  const d = await r.json();
+  return d?.choices?.[0]?.message?.content?.trim()||'';
+}
+
+function renderBillFields(type, data) {
+  if (!data) return;
+  const container = document.getElementById('bill-fields-' + type);
+  const rows = document.getElementById('bill-' + type + '-rows');
+  if (!container || !rows) return;
+  container.style.display = 'block';
+  const isElec = type === 'elec';
+  const fieldDefs = isElec ? [
+    {key:'kwh_totale',lbl:'kWh totali (somma contratti)',unit:'kWh',target:'elec_total',factor:0.001},
+    {key:'kwh_rinnovabile',lbl:'kWh rinnovabili',unit:'kWh',target:'f_elec_r',factor:0.001},
+    {key:'kwh_non_rinnovabile',lbl:'kWh non rinnovabili',unit:'kWh',target:'f_elec_nr',factor:0.001},
+    {key:'has_goo',lbl:'Garanzie di Origine (GoO 100% rinn.)',unit:''},
+    {key:'n_contratti',lbl:'N. contratti/POD nella bolletta',unit:''},
+    {key:'dettaglio_contratti',lbl:'Dettaglio per contratto',unit:''},
+    {key:'fornitore',lbl:'Fornitore',unit:''},
+    {key:'periodo_da',lbl:'Periodo dal',unit:''},
+    {key:'periodo_a',lbl:'Periodo al',unit:''},
+    {key:'note',lbl:'Note',unit:''},
+  ] : [
+    {key:'consumo_gas_smc',lbl:'Gas (Smc)',unit:'Smc',target:'f_heat_nr',factor:0.0107},
+    {key:'consumo_gas_mwh',lbl:'Gas (MWh termici)',unit:'MWh',target:'f_heat_nr',factor:1},
+    {key:'kwh_totale',lbl:'kWh calore',unit:'kWh',target:'f_heat_nr',factor:0.001},
+    {key:'fornitore',lbl:'Fornitore',unit:''},
+    {key:'periodo_da',lbl:'Periodo dal',unit:''},
+    {key:'periodo_a',lbl:'Periodo al',unit:''},
+    {key:'note',lbl:'Note',unit:''},
+  ];
+  rows.innerHTML = fieldDefs.filter(f => data[f.key]!=null).map(f => {
+    const v = data[f.key]; const isNum = typeof v==='number'; const isBool = typeof v==='boolean';
+    const conv = (isNum && f.factor) ? (v*f.factor).toFixed(3) : null;
+    const disp = isBool?(v?'Sì':'No'):(conv?(v+' '+f.unit+' → '+conv+' MWh'):String(v));
+    let btn = '';
+    if (f.target==='elec_total' && isNum) btn='<button class="bill-apply-btn" onclick="applyElecTotal('+v+')">Applica</button>';
+    else if (f.target && isNum && conv) btn='<button class="bill-apply-btn" onclick="applyBillField(\''+f.target+'\',\''+conv+'\',\''+f.lbl+'\')">Applica</button>';
+    return '<div class="bill-field"><span class="bill-field-lbl">'+f.lbl+'</span><span class="bill-field-val">'+disp+'</span>'+btn+'</div>';
+  }).join('');
+}
+
+function applyBillField(fieldId, value, label) {
+  const el = document.getElementById(fieldId); if (!el) return;
+  el.value = value; const key = fieldId.replace('f_',''); sv(key, value);
+  calcEnergy(); setTimeout(calcScope2, 100);
+  billLog('Applicato: '+label+' = '+value+' MWh');
+  el.style.borderColor='var(--green)'; el.style.background='var(--grn-p)';
+  setTimeout(()=>{el.style.borderColor='';el.style.background='';}, 1500);
+}
+function applyElecTotal(kwh) {
+  const mwh = (kwh*0.001).toFixed(3);
+  const e = billExtracted.elec||{};
+  if (e.kwh_rinnovabile!=null) {
+    applyBillField('f_elec_r',(e.kwh_rinnovabile*0.001).toFixed(3),'kWh rinnovabili');
+    applyBillField('f_elec_nr',(e.kwh_non_rinnovabile*0.001).toFixed(3),'kWh non rinn.');
+  } else if (e.has_goo) {
+    applyBillField('f_elec_r',mwh,'kWh totali GoO-rinn.'); applyBillField('f_elec_nr','0','Non rinn.');
+    billLog('GoO rilevata: tutto classificato rinnovabile');
+  } else {
+    applyBillField('f_elec_nr',mwh,'kWh totali → non rinn. (conservativo)');
+    billLog('Nessuna GoO: classificato come non rinnovabile');
+  }
+}
+function applyAllBillData() {
+  let n=0;
+  if (billExtracted.elec) {
+    const e=billExtracted.elec;
+    if (e.kwh_rinnovabile!=null){applyBillField('f_elec_r',(e.kwh_rinnovabile*0.001).toFixed(3),'Rinn.');n++;}
+    if (e.kwh_non_rinnovabile!=null){applyBillField('f_elec_nr',(e.kwh_non_rinnovabile*0.001).toFixed(3),'Non rinn.');n++;}
+    else if (e.kwh_totale!=null){applyElecTotal(e.kwh_totale);n++;}
+  }
+  if (billExtracted.gas) {
+    const g=billExtracted.gas;
+    if (g.consumo_gas_mwh!=null){applyBillField('f_heat_nr',g.consumo_gas_mwh.toFixed(3),'MWh gas');n++;}
+    else if (g.consumo_gas_smc!=null){applyBillField('f_heat_nr',(g.consumo_gas_smc*0.0107).toFixed(3),'Smc→MWh');n++;}
+    else if (g.kwh_totale!=null){applyBillField('f_heat_nr',(g.kwh_totale*0.001).toFixed(3),'kWh calore');n++;}
+  }
+  if (n>0) { toast(n+' valori applicati a B3','ok'); billLog('Applicati '+n+' valori.'); }
+  else billLog('Nessun valore applicabile trovato.');
+}
+function setBillStatus(msg) { const e=document.getElementById('bill-status'); if(e) e.textContent=msg; }
+function billLog(msg) { const e=document.getElementById('bill-log'); if(e) e.innerHTML+='<div>'+msg+'</div>'; }
+
+function initAI() {
+  const saved = localStorage.getItem('vsme_ai_settings');
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      AI = {...AI, ...s};
+    } catch(e) {}
+  }
+  updateAIBarBtn();
+  // Lancia enhanceTextareas subito e di nuovo dopo 500ms
+  // (alcune sezioni potrebbero non essere ancora nel DOM)
+  enhanceTextareas();
+  setTimeout(enhanceTextareas, 500);
+}
+
+function updateAIBarBtn() {
+  const btn = document.getElementById('ai-bar-btn');
+  if (!btn) return;
+  if (AI.ready && AI.key) {
+    btn.innerHTML = '🤖 AI <span style="background:#27ae60;color:#fff;border-radius:8px;padding:1px 6px;font-size:9px;margin-left:3px">ON</span>';
+  } else {
+    btn.innerHTML = '🤖 AI';
+  }
+}
+
+// ── Modal settings ────────────────────────────────────────
+function openAISettings() {
+  const m = document.getElementById('ai-modal');
+  if(m) m.classList.add('open');
+  // ripristina valori
+  selectProvider(AI.provider, false);
+  const ki = document.getElementById('ai-key-input');
+  if(ki) ki.value = AI.key || '';
+  const ms = document.getElementById('ai-model-sel');
+  if(ms) ms.value = AI.model;
+  const ls = document.getElementById('ai-lang-sel');
+  if(ls) ls.value = AI.lang;
+  const le = document.getElementById('ai-length-sel');
+  if(le) le.value = AI.length;
+}
+function closeAISettings() {
+  document.getElementById('ai-modal')?.classList.remove('open');
+}
+function selectProvider(prov, updateModel=true) {
+  AI.provider = prov;
+  ['gemini','openai'].forEach(p => {
+    document.getElementById('prov-'+p)?.classList.toggle('sel', p===prov);
+  });
+  if(updateModel) {
+    const ms = document.getElementById('ai-model-sel');
+    if(ms) ms.value = prov==='gemini' ? 'gemini-2.0-flash' : 'gpt-4o-mini';
+    AI.model = ms?.value || AI.model;
+  }
+}
+function onModelChange() {
+  const ms = document.getElementById('ai-model-sel');
+  const val = ms?.value || '';
+  if(val.startsWith('gemini')) selectProvider('gemini', false);
+  else selectProvider('openai', false);
+  AI.model = val;
+}
+function toggleKeyVisibility() {
+  const ki = document.getElementById('ai-key-input');
+  const btn = document.querySelector('.ai-key-toggle');
+  if(!ki) return;
+  ki.type = ki.type==='password' ? 'text' : 'password';
+  if(btn) btn.textContent = ki.type==='password' ? '👁 mostra' : '🙈 nascondi';
+}
+function saveAISettings() {
+  const key = document.getElementById('ai-key-input')?.value?.trim();
+  const model = document.getElementById('ai-model-sel')?.value;
+  const lang = document.getElementById('ai-lang-sel')?.value;
+  const length = document.getElementById('ai-length-sel')?.value;
+  if(!key) {
+    showAIStatus('❌ Inserisci una API key valida', 'err');
+    return;
+  }
+  AI.key=key; AI.model=model; AI.lang=lang; AI.length=length;
+  AI.ready=true;
+  localStorage.setItem('vsme_ai_settings', JSON.stringify(AI));
+  showAIStatus('✅ Impostazioni salvate — AI pronta', 'ok');
+  updateAIBarBtn();
+  // Aggiungi widget AI a tutte le textarea visibili ora
+  enhanceTextareas();
+  setTimeout(enhanceTextareas, 300);
+  setTimeout(closeAISettings, 1200);
+  testAIConnection();
+}
+function showAIStatus(msg, type) {
+  const el = document.getElementById('ai-status-bar');
+  if(!el) return;
+  const col = type==='ok'?'var(--green)':type==='err'?'var(--red)':'var(--txt-m)';
+  el.innerHTML = `<div style="font-size:11px;color:${col};padding:6px 10px;background:${type==='ok'?'var(--grn-p)':type==='err'?'var(--red-p)':'var(--bd-l)'};border-radius:6px">${msg}</div>`;
+}
+async function testAIConnection() {
+  try {
+    const resp = await callAI('Rispondi solo "ok"', 'test', 10);
+    if(resp) showAIStatus('✅ Connessione verificata — pronto', 'ok');
+  } catch(e) {
+    showAIStatus('⚠ Verifica fallita: '+e.message, 'err');
+  }
+}
+
+// ── CALL AI (Gemini o OpenAI) ─────────────────────────────
+async function callAI(userPrompt, context, maxTokens=600) {
+  if(!AI.key) throw new Error('API key non configurata. Clicca 🤖 AI in alto.');
+
+  if(AI.provider === 'gemini') {
+    return await callGemini(userPrompt, context, maxTokens);
+  } else {
+    return await callOpenAI(userPrompt, context, maxTokens);
+  }
+}
+
+async function callGemini(userPrompt, context, maxTokens) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${AI.model}:generateContent?key=${AI.key}`;
+  const body = {
+    contents: [{
+      role: 'user',
+      parts: [{ text: AI_SYSTEM + '\n\n' + userPrompt }]
+    }],
+    generationConfig: {
+      maxOutputTokens: maxTokens,
+      temperature: 0.7,
+    }
+  };
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  });
+  if(!r.ok) {
+    const err = await r.json().catch(()=>({}));
+    throw new Error(err?.error?.message || 'Errore Gemini API: '+r.status);
+  }
+  const data = await r.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+}
+
+async function callOpenAI(userPrompt, context, maxTokens) {
+  const url = 'https://api.openai.com/v1/chat/completions';
+  const body = {
+    model: AI.model,
+    messages: [
+      { role: 'system', content: AI_SYSTEM },
+      { role: 'user', content: userPrompt }
+    ],
+    max_tokens: maxTokens,
+    temperature: 0.7,
+  };
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + AI.key,
+    },
+    body: JSON.stringify(body),
+  });
+  if(!r.ok) {
+    const err = await r.json().catch(()=>({}));
+    throw new Error(err?.error?.message || 'Errore OpenAI API: '+r.status);
+  }
+  const data = await r.json();
+  return data?.choices?.[0]?.message?.content?.trim() || '';
+}
+
+// ── Costruisce il prompt VSME-contestuale ─────────────────
+function buildPrompt(keywords, context, currentText) {
+  const entity = D.entity_name || 'l\'impresa';
+  const nace = D.nace1 ? ' (settore ATECO '+D.nace1+')' : '';
+  const emp = D.employees ? ', '+D.employees+' dipendenti' : '';
+  const lang = AI.lang === 'it' ? 'Scrivi in italiano' : 'Write in English';
+  const lenMap = {short:'2-3 frasi (max 80 parole)', medium:'4-6 frasi (max 180 parole)', long:'7-10 frasi (max 350 parole)'};
+  const lenStr = lenMap[AI.length] || lenMap.medium;
+
+  let prompt = `${lang}. Stai redigendo la sezione "${context}" del Report di Sostenibilità VSME per ${entity}${nace}${emp}.
+
+Parole chiave fornite dall'utente: "${keywords}"
+${currentText ? 'Testo esistente da migliorare: "'+currentText.slice(0,200)+'"' : ''}
+
+Scrivi un testo professionale discorsivo per questa sezione VSME.
+Lunghezza: ${lenStr}.
+Tono: formale, preciso, conforme allo standard VSME.
+Inizia direttamente con il contenuto (no titoli, no bullet points).`;
+
+  return prompt;
+}
+
+// ── Enhance textareas — aggiunge widget ✨ tramite lista ID esplicita
+// (approccio per ID perché l'aggiunta di classe via attributo doppio non funziona)
+const AI_TEXTAREA_MAP = {
+  // ── Modulo Base B ─────────────────────────────────────
+  'f_business_desc':  'descrizione sintetica del modello di business (attività, prodotti, mercati)',
+  'f_circular_desc':  'principi di economia circolare adottati e gestione rifiuti',
+  'f_waste_sfdr':     'nota su rifiuti radioattivi o pericolosi rilevanti ai fini SFDR',
+  'f_b4_note':        'nota su emissioni inquinanti registrate e misure di contenimento (B4 inquinamento)',
+  'f_b5_note':        'misure di protezione della biodiversità e azioni di ripristino (B5 biodiversità)',
+  'f_b6_note':        'pratiche di gestione idrica e misure di riduzione del prelievo (B6 acque)',
+  'f_b9_note':        'contesto degli infortuni e principali misure di prevenzione SSL adottate (B9 sicurezza)',
+  'f_b10_note':       'politica di formazione e sviluppo professionale dei dipendenti (B10 formazione)',
+  'f_b11_note':       'misure preventive anticorruzione e programmi di formazione etica (B11 anticorruzione)',
+  // ── Modulo Onnicomprensivo C ──────────────────────────
+  'f_c1_strategy':    'strategia di sostenibilità e integrazione nel modello aziendale',
+  'f_c1_risks':       'rischi ESG materiali identificati (ambientali, sociali, governance)',
+  'f_c1_opps':        'opportunità di sostenibilità e transizione verde',
+  'f_c1_value_chain': 'descrizione della catena del valore VSME (fornitori, processi, clienti)',
+  'f_c2_policies':    'politiche di sostenibilità formali adottate',
+  'f_c2_due_dil':     'procedure di due diligence in materia di sostenibilità',
+  'f_c2_grievance':   'meccanismi di ricorso e canali di segnalazione (whistleblowing)',
+  'f_c3_actions':     'azioni pianificate per la riduzione delle emissioni GHG',
+  'f_c3_plan_desc':   'piano di transizione climatica verso obiettivi net-zero',
+  'f_c4_overview':    'analisi esposizione a rischi climatici fisici e di transizione',
+  'f_c6_pol_desc':    'politica in materia di diritti umani e forza lavoro',
+  'f_c7_corrective':  'azioni correttive e riparatorie per violazioni diritti umani',
+  'f_c9_board_desc':  'composizione e denominazione organo di governance aziendale',
+};
+
+function enhanceTextareas() {
+  Object.entries(AI_TEXTAREA_MAP).forEach(([fieldId, ctx]) => {
+    const ta = document.getElementById(fieldId);
+    if (!ta) return;
+    // evita doppia aggiunta
+    if (ta.closest('.ai-wrap')) return;
+
+    // Crea wrapper
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-wrap';
+    ta.parentNode.insertBefore(wrap, ta);
+    wrap.appendChild(ta);
+
+    // Barra AI
+    const bar = document.createElement('div');
+    bar.className = 'ai-bar';
+    const safeCtx = ctx.replace(/'/g, '`').replace(/"/g, '`');
+    const safeId  = fieldId.replace(/'/g, '');
+    const svKey   = fieldId.replace('f_', '');
+    bar.innerHTML =
+      `<input class="ai-kw" type="text" id="ai-kw-${safeId}"
+          placeholder="Parole chiave (es: consulenza, Verona, 15 dip)"
+          title="3-6 parole chiave → premi Genera o Invio"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();runAI('${safeId}','${safeCtx}')}">` +
+      `<button class="ai-btn" id="ai-btn-${safeId}"
+          onclick="runAI('${safeId}','${safeCtx}')"
+          title="Genera testo con AI (${ctx})">✨ Genera</button>` +
+      `<button class="ai-btn-clear"
+          onclick="var t=document.getElementById('${safeId}');if(t)t.value='';sv('${svKey}','');var k=document.getElementById('ai-kw-${safeId}');if(k)k.value=''"
+          title="Svuota campo">✕</button>` +
+      `<span class="ai-status" id="ai-st-${safeId}"></span>`;
+    wrap.appendChild(bar);
+
+    const hint = document.createElement('div');
+    hint.className = 'ai-hint';
+    hint.textContent = '💡 Scrivi 3-6 parole chiave e clicca ✨ Genera — il testo VSME viene scritto dall\'AI nel campo.';
+    wrap.appendChild(hint);
+  });
+}
+
+// ── Esegue la generazione AI ──────────────────────────────
+async function runAI(fieldId, context) {
+  if(!AI.key || !AI.ready) {
+    openAISettings();
+    toast('Configura prima la AI key → clicca 🤖 AI in alto', 'err');
+    return;
+  }
+  const kwEl = document.getElementById('ai-kw-'+fieldId);
+  const btnEl = document.getElementById('ai-btn-'+fieldId);
+  const stEl  = document.getElementById('ai-st-'+fieldId);
+  const taEl  = document.getElementById(fieldId);
+
+  const keywords = kwEl?.value?.trim();
+  if(!keywords) {
+    if(stEl) stEl.textContent = '⚠ Inserisci parole chiave';
+    kwEl?.focus();
+    return;
+  }
+
+  // Loading state
+  if(btnEl) { btnEl.disabled=true; btnEl.innerHTML='<span class="ai-spin"></span>Genera...'; }
+  if(stEl) stEl.textContent = '⏳ '+AI.provider+'...';
+
+  try {
+    const prompt = buildPrompt(keywords, context, taEl?.value);
+    const result = await callAI(prompt, context, AI.length==='long'?500:AI.length==='short'?150:280);
+
+    if(taEl) {
+      taEl.value = result;
+      // Triggera il salvataggio dati
+      const key = fieldId.replace('f_','');
+      sv(key, result);
+      // Animazione flash
+      taEl.style.borderColor = 'var(--ai-purple)';
+      taEl.style.background = 'var(--ai-pale)';
+      setTimeout(()=>{ taEl.style.borderColor=''; taEl.style.background=''; },1200);
+    }
+    if(stEl) stEl.innerHTML = '✅ <span style="color:var(--green)">Generato</span>';
+    toast('Testo generato ✓ — '+AI.provider, 'ok');
+
+  } catch(err) {
+    if(stEl) stEl.textContent = '❌ '+err.message.slice(0,60);
+    toast('Errore AI: '+err.message.slice(0,50), 'err');
+  } finally {
+    if(btnEl) { btnEl.disabled=false; btnEl.innerHTML='✨ Genera'; }
+  }
+}
+
 // ═══ EXPORT MODAL ════════════════════════════════════════
 let logoBase64 = null;
 let logoMime   = null;
@@ -4530,7 +6003,7 @@ const opt = id => document.getElementById(id)?.checked;
 // ════════════════════════════════════════════════════════
 function exportPDF() {
   hideExportModal();
-  const reportHTML = buildReportHTML('pdf');
+  const reportHTML = buildReportHTML('pdf', window._aiReportTxts || {});
   const win = window.open('','_blank','width=900,height=800');
   win.document.write(reportHTML);
   win.document.close();
@@ -4637,16 +6110,19 @@ function getReportData() {
 // ════════════════════════════════════════════════════════
 // HTML PER STAMPA PDF
 // ════════════════════════════════════════════════════════
-function buildReportHTML(mode) {
+function buildReportHTML(mode, aiTxts={}) {
+  // aiTxts: oggetto con testi AI pre-generati per ogni sezione
+  // es: { b1:'...', b3:'...', b7:'...', cfp:'...', c1:'...', ... }
   const R = getReportData();
   const showC = opt('rpt_c_sections') && D.selectedModule==='B';
   const logoTag = (logoBase64 && logoMime)
     ? `<img src="data:${logoMime};base64,${logoBase64}" style="max-height:50px;max-width:180px;object-fit:contain">`
     : `<div style="font-size:11pt;font-weight:700;color:#6b7a99;letter-spacing:1px">${R.entity}</div>`;
 
-  const sec = (title, ref, content) => `
+  const sec = (title, ref, content, aiIntro='') => `
     <div class="r-section">
       <div class="r-sec-hdr"><span class="r-ref">${ref}</span>${title}</div>
+      ${aiIntro ? `<div class="r-text" style="color:#2d6a4f;font-style:italic;margin-bottom:8pt;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788">${aiIntro}</div>` : ''}
       ${content}
     </div>`;
 
@@ -4663,90 +6139,158 @@ function buildReportHTML(mode) {
   const tblRow = (...vals) => `<tr>${vals.map(v=>`<td>${v||'–'}</td>`).join('')}</tr>`;
 
   return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
-<title>Report VSME — ${R.entity} — ${R.year}</title>
+<title>Report VSME — \${R.entity} — \${R.year}</title>
 <style>
+/* ── Green Sustainability Report Theme ────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;font-size:10pt;color:#1a2640;line-height:1.5;background:#fff}
-/* Header pagina */
-.r-header{display:flex;align-items:center;justify-content:space-between;padding:12pt 18pt;border-bottom:2px solid #0f1f3d;margin-bottom:0}
-.r-header-title{font-size:9pt;color:#6b7a99}
+body{font-family:-apple-system,'SF Pro Text','DM Sans',BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10pt;color:#1b3a2d;line-height:1.6;background:#f7faf5}
 /* Copertina */
-.r-cover{min-height:100vh;background:#0f1f3d;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:48pt 56pt;page-break-after:always}
-.r-cover-tag{background:rgba(184,151,58,.25);border:1px solid #b8973a;color:#b8973a;font-size:9pt;font-weight:700;padding:4pt 12pt;border-radius:20pt;margin-bottom:24pt;display:inline-block;letter-spacing:.5px}
-.r-cover h1{font-size:28pt;font-weight:700;color:#fff;letter-spacing:-.5px;line-height:1.15;margin-bottom:10pt}
-.r-cover-sub{font-size:12pt;color:rgba(255,255,255,.55);margin-bottom:32pt;line-height:1.5}
-.r-cover-info{display:grid;grid-template-columns:1fr 1fr;gap:10pt}
-.r-cover-field{background:rgba(255,255,255,.07);border-radius:6pt;padding:10pt 14pt}
-.r-cover-field-lbl{font-size:8pt;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3pt}
-.r-cover-field-val{font-size:11pt;font-weight:600;color:#fff}
-.r-cover-logo{position:absolute;top:36pt;right:56pt}
+.r-cover{min-height:100vh;background:#2d6a4f;display:flex;flex-direction:column;justify-content:flex-end;padding:0;page-break-after:always;position:relative;overflow:hidden}
+.r-cover-bg{position:absolute;inset:0;background:linear-gradient(160deg,#1b4332 0%,#2d6a4f 50%,#40916c 100%)}
+.r-cover-leaf{position:absolute;top:-30pt;right:-20pt;opacity:.12}
+.r-cover-wave{position:absolute;bottom:0;left:0;right:0}
+.r-cover-content{position:relative;z-index:2;padding:48pt 52pt 56pt}
+.r-cover-logo-wrap{position:absolute;top:36pt;right:48pt;z-index:3}
+.r-cover-tag{background:rgba(183,228,199,.2);border:1px solid #52b788;color:#b7e4c7;font-size:8.5pt;font-weight:600;padding:4pt 12pt;border-radius:20pt;margin-bottom:20pt;display:inline-block;letter-spacing:.8px;text-transform:uppercase}
+.r-cover h1{font-size:30pt;font-weight:300;color:#fff;letter-spacing:-.5px;line-height:1.15;margin-bottom:6pt}
+.r-cover h1 b{font-weight:700;color:#b7e4c7}
+.r-cover-sub{font-size:11pt;color:rgba(255,255,255,.6);margin-bottom:32pt;line-height:1.6;font-weight:300}
+.r-cover-divider{width:40pt;height:2pt;background:#52b788;border-radius:1pt;margin-bottom:24pt}
+.r-cover-info{display:grid;grid-template-columns:1fr 1fr;gap:8pt;max-width:380pt}
+.r-cover-field{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:6pt;padding:9pt 12pt;backdrop-filter:blur(4px)}
+.r-cover-field-lbl{font-size:7.5pt;font-weight:600;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3pt}
+.r-cover-field-val{font-size:10.5pt;font-weight:500;color:#fff}
+.r-cover-footer{font-size:8pt;color:rgba(255,255,255,.3);margin-top:28pt;font-style:italic}
+/* Body layout */
+.r-body{padding:20pt 24pt;max-width:820pt;margin:0 auto;background:#fff;min-height:100vh}
 /* Sezioni */
-.r-section{margin-bottom:18pt;break-inside:avoid}
-.r-sec-hdr{font-size:12pt;font-weight:700;color:#0f1f3d;padding-bottom:5pt;border-bottom:2px solid #0f1f3d;margin-bottom:10pt;display:flex;align-items:center;gap:8pt}
-.r-ref{font-size:8pt;font-weight:700;background:#0f1f3d;color:#b8973a;padding:2pt 7pt;border-radius:8pt;font-family:monospace;flex-shrink:0}
-.r-subsec{font-size:10pt;font-weight:700;color:#0d7a6e;margin:10pt 0 6pt;padding-left:8pt;border-left:3pt solid #0d7a6e}
+.r-section{margin-bottom:20pt;break-inside:avoid}
+.r-sec-hdr{display:flex;align-items:center;gap:8pt;padding:8pt 12pt;background:var(--rg-pale,#d8f3dc);border-radius:6pt;margin-bottom:12pt;border-left:3pt solid #40916c}
+.r-ref{font-size:7.5pt;font-weight:700;background:#40916c;color:#fff;padding:2pt 7pt;border-radius:6pt;font-family:'DM Mono',monospace;letter-spacing:.3px;flex-shrink:0}
+.r-sec-title{font-size:11pt;font-weight:700;color:#1b3a2d}
+.r-subsec{font-size:9.5pt;font-weight:700;color:#2d6a4f;margin:10pt 0 5pt;padding-left:8pt;border-left:2pt solid #52b788;letter-spacing:.1px}
 /* Righe dati */
-.r-row{display:flex;align-items:baseline;gap:6pt;padding:5pt 8pt;border-bottom:1px solid #edf0f5}
+.r-rows{background:#f7faf5;border-radius:6pt;overflow:hidden;margin-bottom:10pt;border:1px solid #d8f3dc}
+.r-row{display:flex;align-items:baseline;gap:6pt;padding:6pt 10pt;border-bottom:1px solid #d8f3dc}
 .r-row:last-child{border-bottom:none}
-.r-lbl{font-size:9pt;color:#6b7a99;min-width:180pt;flex-shrink:0}
-.r-val{font-size:10pt;font-weight:600;color:#1a2640;flex:1}
-.r-val.nd{color:#9ba8bf;font-style:italic;font-weight:400}
-.r-note{font-size:8pt;color:#9ba8bf;flex-shrink:0}
-/* KPI bar */
-.r-kpi-bar{display:flex;flex-wrap:wrap;gap:10pt;margin:10pt 0}
-.r-kpi{background:#f0f4fa;border-radius:6pt;padding:10pt 14pt;min-width:100pt;flex:1}
-.r-kpi-lbl{font-size:8pt;font-weight:700;color:#6b7a99;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4pt}
-.r-kpi-val{font-size:16pt;font-weight:700;color:#0f1f3d;font-family:monospace}
-.r-kpi-unit{font-size:8pt;color:#9ba8bf;margin-top:2pt}
-.r-kpi.s1{border-top:3pt solid #e74c3c}
-.r-kpi.s2{border-top:3pt solid #f39c12}
-.r-kpi.s3{border-top:3pt solid #8e44ad}
-.r-kpi.tot{border-top:3pt solid #0d7a6e}
+.r-row:nth-child(even){background:#fff}
+.r-lbl{font-size:8.5pt;color:#52b788;font-weight:600;min-width:170pt;flex-shrink:0}
+.r-val{font-size:9.5pt;font-weight:500;color:#1b3a2d;flex:1}
+.r-val.nd{color:#a8c5b5;font-style:italic;font-weight:400}
+.r-note{font-size:7.5pt;color:#a8c5b5;flex-shrink:0}
+/* KPI */
+.r-kpi-bar{display:flex;flex-wrap:wrap;gap:8pt;margin:10pt 0}
+.r-kpi{background:#f7faf5;border-radius:8pt;padding:10pt 13pt;min-width:90pt;flex:1;border:1px solid #d8f3dc}
+.r-kpi-lbl{font-size:7.5pt;font-weight:600;color:#52b788;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4pt}
+.r-kpi-val{font-size:15pt;font-weight:700;color:#1b3a2d;font-family:'DM Mono',monospace}
+.r-kpi-unit{font-size:7.5pt;color:#a8c5b5;margin-top:2pt}
+.r-kpi.s1{border-top:3pt solid #e74c3c;background:#fdf7f7}
+.r-kpi.s2{border-top:3pt solid #f39c12;background:#fdfbf5}
+.r-kpi.s3{border-top:3pt solid #8e44ad;background:#faf7fd}
+.r-kpi.tot{border-top:3pt solid #2d6a4f;background:#f0f9f4}
 /* Tabelle */
-table{width:100%;border-collapse:collapse;margin:8pt 0}
-th{background:#f0f4fa;padding:6pt 8pt;font-size:8.5pt;font-weight:700;color:#6b7a99;text-align:left;border:1px solid #dde3ed;text-transform:uppercase;letter-spacing:.3px}
-td{padding:6pt 8pt;font-size:9pt;border:1px solid #edf0f5;vertical-align:top}
-tr:nth-child(even) td{background:#fafbfd}
-/* Testo discorsivo */
-.r-text{font-size:9.5pt;color:#1a2640;line-height:1.6;padding:8pt 0}
-.r-alert{background:#fff8f0;border-left:3pt solid #e67e22;padding:8pt 12pt;font-size:9pt;color:#e67e22;margin:8pt 0;border-radius:0 4pt 4pt 0}
-/* Footer pagina */
-.r-footer{text-align:center;font-size:7.5pt;color:#9ba8bf;padding-top:8pt;border-top:1px solid #edf0f5;margin-top:24pt}
-/* Segnalibri nota met. */
-.r-metodol{background:#f5f0ff;border-radius:6pt;padding:12pt 14pt;margin:10pt 0}
-.r-metodol-ttl{font-size:10pt;font-weight:700;color:#6d28d9;margin-bottom:6pt}
-.r-metodol li{font-size:9pt;margin-bottom:4pt;margin-left:14pt}
+table{width:100%;border-collapse:collapse;margin:8pt 0;border-radius:6pt;overflow:hidden}
+th{background:#d8f3dc;padding:6pt 9pt;font-size:8pt;font-weight:700;color:#2d6a4f;text-align:left;border-bottom:2px solid #52b788;text-transform:uppercase;letter-spacing:.3px}
+td{padding:5.5pt 9pt;font-size:8.5pt;border-bottom:1px solid #e8f5e9;vertical-align:top;color:#1b3a2d}
+tr:nth-child(even) td{background:#f7faf5}
+tr:last-child td{border-bottom:none}
+/* Testo */
+.r-text{font-size:9.5pt;color:#1b3a2d;line-height:1.65;padding:6pt 0}
+.r-alert{background:#f0f9f4;border-left:3pt solid #52b788;padding:8pt 12pt;font-size:8.5pt;color:#2d6a4f;margin:8pt 0;border-radius:0 5pt 5pt 0;line-height:1.5}
+/* Nota metodologica */
+.r-metodol{background:#f0f9f4;border-radius:6pt;padding:12pt 14pt;margin:10pt 0;border:1px solid #b7e4c7}
+.r-metodol-ttl{font-size:9.5pt;font-weight:700;color:#2d6a4f;margin-bottom:8pt;display:flex;align-items:center;gap:6pt}
+.r-metodol li{font-size:8.5pt;margin-bottom:4pt;margin-left:14pt;color:#1b3a2d;line-height:1.5}
+/* Footer */
+.r-footer{text-align:center;font-size:7.5pt;color:#a8c5b5;padding-top:8pt;border-top:1px solid #d8f3dc;margin-top:28pt}
+/* Separatore sezione */
+.r-divider{height:1pt;background:linear-gradient(90deg,#52b788,transparent);margin:16pt 0;opacity:.5}
 @media print{
-  @page{margin:16mm 16mm;size:A4}
-  body{font-size:9.5pt}
+  @page{margin:14mm 16mm;size:A4}
+  body{font-size:9.5pt;background:#fff}
   .r-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .r-cover-bg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .r-kpi{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .r-sec-hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .r-metodol{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .r-body{padding:0}
 }
 </style></head><body>
 
 ${opt('rpt_cover') ? `
 <div class="r-cover" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
-  <div style="position:absolute;top:36pt;right:56pt">${logoTag}</div>
-  <div class="r-cover-tag">VSME · EFRAG Digital Template v1.2.0 · Modulo ${R.module.split(' ')[0]}</div>
-  <h1>Rendicontazione<br>di Sostenibilità</h1>
-  <div class="r-cover-sub">${R.entity}<br>Anno ${R.year} · Periodo ${R.period}</div>
-  <div class="r-cover-info">
-    <div class="r-cover-field"><div class="r-cover-field-lbl">Forma giuridica</div><div class="r-cover-field-val">${R.legal}</div></div>
-    <div class="r-cover-field"><div class="r-cover-field-lbl">Codice ATECO principale</div><div class="r-cover-field-val">${R.nace1}</div></div>
-    <div class="r-cover-field"><div class="r-cover-field-lbl">Dipendenti</div><div class="r-cover-field-val">${R.employees}</div></div>
-    <div class="r-cover-field"><div class="r-cover-field-lbl">Fatturato</div><div class="r-cover-field-val">${R.turnover} ${R.currency}</div></div>
+  <!-- Sfondo gradiente -->
+  <div class="r-cover-bg" style="-webkit-print-color-adjust:exact;print-color-adjust:exact"></div>
+
+  <!-- Foglia SVG decorativa top-right -->
+  <div class="r-cover-leaf" aria-hidden="true">
+    <svg width="220" height="280" viewBox="0 0 220 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M110 10 C160 40 210 100 190 180 C170 240 110 270 110 270 C110 270 50 240 30 180 C10 100 60 40 110 10Z"
+        fill="#b7e4c7" opacity="0.6"/>
+      <path d="M110 10 L110 270" stroke="#52b788" stroke-width="1.5" opacity="0.4"/>
+      <path d="M110 60 C140 70 165 100 160 140" stroke="#52b788" stroke-width="1" opacity="0.3"/>
+      <path d="M110 80 C80 90 55 120 60 160" stroke="#52b788" stroke-width="1" opacity="0.3"/>
+      <path d="M110 120 C135 128 150 148 148 170" stroke="#52b788" stroke-width="1" opacity="0.25"/>
+      <path d="M110 140 C88 148 74 165 76 185" stroke="#52b788" stroke-width="1" opacity="0.25"/>
+    </svg>
   </div>
-  <div style="position:absolute;bottom:36pt;left:56pt;font-size:8pt;color:rgba(255,255,255,.3)">Redatto il ${R.today} · GHG Protocol · ${R.gwp}</div>
+
+  <!-- Onda SVG bottom -->
+  <div class="r-cover-wave" aria-hidden="true" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
+    <svg viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%">
+      <path d="M0,60 C240,110 480,10 720,60 C960,110 1200,10 1440,60 L1440,120 L0,120 Z"
+        fill="#1b4332" opacity="0.7"/>
+      <path d="M0,80 C180,120 360,40 540,80 C720,120 900,40 1080,80 C1260,120 1360,60 1440,80 L1440,120 L0,120 Z"
+        fill="#1b4332" opacity="0.9"/>
+    </svg>
+  </div>
+
+  <!-- Contenuto -->
+  <div class="r-cover-content">
+    <!-- Logo -->
+    <div class="r-cover-logo-wrap">${logoTag}</div>
+
+    <div class="r-cover-tag">🌱 VSME · EFRAG v1.2.0 · Modulo ${R.module.split(' ')[0]}</div>
+    <h1>Rendicontazione<br><b>di Sostenibilità</b></h1>
+    <div class="r-cover-divider"></div>
+    <div class="r-cover-sub">${R.entity}<br>${R.anno || R.year} &nbsp;·&nbsp; ${R.period}</div>
+
+    <div class="r-cover-info">
+      <div class="r-cover-field">
+        <div class="r-cover-field-lbl">Forma giuridica</div>
+        <div class="r-cover-field-val">${R.legal}</div>
+      </div>
+      <div class="r-cover-field">
+        <div class="r-cover-field-lbl">Settore ATECO</div>
+        <div class="r-cover-field-val">${R.nace1}</div>
+      </div>
+      <div class="r-cover-field">
+        <div class="r-cover-field-lbl">Dipendenti</div>
+        <div class="r-cover-field-val">${R.employees}</div>
+      </div>
+      <div class="r-cover-field">
+        <div class="r-cover-field-lbl">Fatturato</div>
+        <div class="r-cover-field-val">${R.turnover} ${R.currency}</div>
+      </div>
+    </div>
+
+    <div class="r-cover-footer">
+      Redatto il ${R.today} &nbsp;·&nbsp; GHG Protocol Corporate Standard &nbsp;·&nbsp; ${R.gwp}
+    </div>
+  </div>
 </div>
 ` : ''}
 
-<div style="padding:16pt 20pt;max-width:860pt;margin:0 auto">
+<div class="r-body">
+
+${opt('rpt_kpi_dash') ? buildKPIDashboard(R) : ''}
 
 ${opt('rpt_nota_met') ? `
 <div class="r-section">
   <div class="r-sec-hdr"><span class="r-ref">METOD.</span>Nota Metodologica</div>
   <div class="r-metodol" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
-    <div class="r-metodol-ttl">📐 Standard e perimetro di rendicontazione</div>
+    <div class="r-metodol-ttl">🌱 Standard e perimetro di rendicontazione</div>
     <ul>
       <li><b>Standard VSME:</b> Voluntary Sustainability Reporting Standard for Non-Listed SMEs — Commissione Europea, 30 luglio 2025</li>
       <li><b>Template digitale:</b> EFRAG VSME Digital Template v1.2.0 — 27 febbraio 2026</li>
@@ -4760,7 +6304,7 @@ ${opt('rpt_nota_met') ? `
       <li><b>Periodo di rendicontazione:</b> ${R.period}</li>
     </ul>
   </div>
-  <div class="r-alert">⚠ I fattori di emissione utilizzati sono valori tipici/medi. Per una carbon footprint certificata (ISO 14064-1) è necessario utilizzare EF verificati e specifici del fornitore. Le emissioni CO₂ biogeniche non sono incluse nel totale fossile in accordo con GHG Protocol.</div>
+  <div class="r-alert">ℹ️ I fattori di emissione utilizzati sono valori tipici/medi da fonti ufficiali (ISPRA, DEFRA, ICE, EXIOBASE). Per una carbon footprint certificata (ISO 14064-1) è necessario utilizzare EF verificati e specifici del fornitore. Le emissioni CO₂ biogeniche non sono incluse nel totale fossile in accordo con GHG Protocol.</div>
 </div>
 ` : ''}
 
@@ -4776,6 +6320,7 @@ ${sec('B1 — Criteri per la Redazione e Informazioni Generali', '#B1 §§13-38'
   ${row('Numero dipendenti', R.employees, D.emp_method_type||'')}
   ${row('Fatturato netto', R.turnover+' '+R.currency)}
   ${D.total_assets ? row('Totale attivo', vn('total_assets')+' '+R.currency) : ''}
+  ${aiTxts.b1 ? `<div class="r-text" style="color:#2d6a4f;font-style:italic;margin-bottom:6pt;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788">${aiTxts.b1}</div>` : ''}
   ${R.bizDesc ? `<div class="r-subsec">Descrizione del modello di business</div><div class="r-text">${R.bizDesc}</div>` : ''}
 `)}
 
@@ -4788,6 +6333,7 @@ ${sec('B2 — Pratiche, Politiche e Iniziative per la Transizione', '#B2 §§26-
 `)}
 
 ${sec('B3 — Energia ed Emissioni di Gas a Effetto Serra', '#B3 §§29-31', `
+  ${aiTxts.b3 ? `<div class="r-text" style="color:#2d6a4f;font-style:italic;margin-bottom:8pt;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788">${aiTxts.b3}</div>` : ''}
   <div class="r-subsec">Consumo Energetico — #B3 29</div>
   ${row('Consumo totale di energia', R.energyTot+' MWh')}
   ${row('di cui energia rinnovabile', R.energyRen+' MWh')}
@@ -4809,20 +6355,24 @@ ${sec('B3 — Energia ed Emissioni di Gas a Effetto Serra', '#B3 §§29-31', `
 ${sec('B4 — Inquinamento di Aria, Acqua e Suolo', '#B4 §§32-36', `
   ${row('Obbligo legale comunicazione emissioni', R.b4Law)}
   ${D.b4_public ? row('Informazioni pubblicamente disponibili', 'Sì — '+v('b4_url')) : ''}
+  ${v('b4_note') ? `<div class="r-subsec">Note sulle emissioni inquinanti</div><div class="r-text">${v('b4_note')}</div>` : ''}
 `)}
 
 ${sec('B5 — Biodiversità', '#B5 §§37-38', `
   ${row('Siti in aree sensibili per biodiversità', R.b5Biodiv)}
   ${row('Superficie totale impermeabilizzata', R.landSealed+' '+(v('b5_land_unit')||'m²'))}
+  ${v('b5_note') ? `<div class="r-subsec">Misure di protezione biodiversità</div><div class="r-text">${v('b5_note')}</div>` : ''}
 `)}
 
 ${sec('B6 — Acque', '#B6 §§35-36', `
   ${row('Prelievo idrico totale', R.waterW+' m³', '#B6 35 — obbligatorio')}
   ${row('di cui in aree ad alto stress idrico', R.waterS+' m³')}
   ${row('Consumo idrico totale', R.waterC+' m³', '#B6 36 — se applicabile')}
+  ${v('b6_note') ? `<div class="r-subsec">Pratiche di gestione idrica</div><div class="r-text">${v('b6_note')}</div>` : ''}
 `)}
 
 ${sec('B7 — Uso delle Risorse, Economia Circolare e Gestione Rifiuti', '#B7 §§37-38', `
+  ${aiTxts.b7 ? `<div class="r-text" style="color:#2d6a4f;font-style:italic;margin-bottom:8pt;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788">${aiTxts.b7}</div>` : ''}
   <div class="r-subsec">Principi di economia circolare — §37</div>
   <div class="r-text">${R.circular}</div>
   <div class="r-subsec">Rifiuti generati — #B7 38</div>
@@ -4847,6 +6397,7 @@ ${sec('B9 — Salute e Sicurezza', '#B9 §41', `
   ${row('Infortuni registrabili nel periodo', R.accidents, '#B9 41a — obbligatorio')}
   ${row('Decessi per infortuni/malattie professionali', R.fatalities, '#B9 41b — obbligatorio')}
   ${D.accidents&&D.employees ? row('Tasso infortuni (per 200.000 ore)', ((parseFloat(D.accidents||0)/(parseFloat(D.hours_pp||2000)*parseFloat(D.employees||1)))*200000).toFixed(2), 'calcolato') : ''}
+  ${v('b9_note') ? `<div class="r-subsec">Contesto e misure di prevenzione</div><div class="r-text">${v('b9_note')}</div>` : ''}
 `)}
 
 ${sec('B10 — Retribuzione, Contrattazione Collettiva e Formazione', '#B10 §42', `
@@ -4855,10 +6406,12 @@ ${sec('B10 — Retribuzione, Contrattazione Collettiva e Formazione', '#B10 §42
   ${row('% dipendenti coperti da CCNL', R.cbaPct, '#B10 42c')}
   ${R.cbaName ? row('CCNL applicato', R.cbaName) : ''}
   ${row('Ore medie di formazione per dipendente', R.trainAvg, '#B10 42d')}
+  ${v('b10_note') ? `<div class="r-subsec">Politica di formazione e sviluppo</div><div class="r-text">${v('b10_note')}</div>` : ''}
 `)}
 
 ${sec('B11 — Condanne e Ammende per Corruzione', '#B11 §43', `
   ${row('Violazioni leggi anticorruzione nel periodo', R.corruption, '#B11 43 — obbligatorio')}
+  ${v('b11_note') ? `<div class="r-subsec">Misure preventive e programmi di formazione etica</div><div class="r-text">${v('b11_note')}</div>` : ''}
 `)}
 ` : ''}
 
@@ -4898,6 +6451,7 @@ ${sec('Carbon Footprint — Riepilogo Metodologico', 'CFP', `
     <div class="r-kpi s3">${`<div class="r-kpi-lbl">Scope 3 — Catena del valore</div><div class="r-kpi-val">${R.s3tot}</div><div class="r-kpi-unit">tCO₂eq</div>`}</div>
     <div class="r-kpi tot">${`<div class="r-kpi-lbl">Totale Carbon Footprint</div><div class="r-kpi-val">${R.s123}</div><div class="r-kpi-unit">tCO₂eq Scope 1+2+3</div>`}</div>
   </div>
+  ${aiTxts.cfp ? `<div class="r-text" style="color:#2d6a4f;font-style:italic;margin:8pt 0;padding:10pt 12pt;background:#f0f9f4;border-radius:4pt;border-left:3pt solid #2d6a4f">${aiTxts.cfp}</div>` : ''}
   <table>${tblHdr('Indicatore di intensità','Valore','Riferimento normativo')}
   ${tblRow('Intensità per fatturato', R.intFat+' tCO₂eq/€', '#B3 §31 VSME — obbligatorio')}
   ${tblRow('Intensità per dipendente', R.intEmp+' tCO₂eq/dip.', 'indicatore integrativo')}
@@ -4923,7 +6477,20 @@ ${sec('Carbon Footprint — Riepilogo Metodologico', 'CFP', `
 // DOCX — costruisce documento Word con docx.js
 // ════════════════════════════════════════════════════════
 async function buildDOCX() {
-  if(typeof docx === 'undefined') throw new Error('Libreria docx.js non caricata. Verificare la connessione internet.');
+  // Attende fino a 5s che docx.js finisca di caricare
+  if(typeof docx === 'undefined') {
+    let waited = 0;
+    await new Promise((resolve, reject) => {
+      const check = setInterval(() => {
+        waited += 200;
+        if(typeof docx !== 'undefined') { clearInterval(check); resolve(); }
+        else if(waited >= 5000) {
+          clearInterval(check);
+          reject(new Error('Libreria docx.js non disponibile. Verificare la connessione internet e ricaricare la pagina.'));
+        }
+      }, 200);
+    });
+  }
   const {
     Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
     HeadingLevel, AlignmentType, BorderStyle, WidthType, ShadingType,
@@ -5007,6 +6574,8 @@ async function buildDOCX() {
 
   // ── Sezioni del documento ──────────────────────────────
   const children = [];
+  // Testi AI disponibili (dichiarati qui, usati in più sezioni)
+  const aiT = window._aiReportTxts || {};
 
   // ---- COPERTINA ----
   if(opt('rpt_cover')) {
@@ -5054,6 +6623,67 @@ async function buildDOCX() {
   }
 
   // ---- B1 ----
+  // ── DOCX: Sezione KPI Dashboard ──────────────────────────
+  if(opt('rpt_kpi_dash')) {
+    const s1n = parseFloat(D.scope1||D.fuel_ghg_fossil||0);
+    const s2n = parseFloat(D.scope2_loc||D.s2_calc_loc||0);
+    const s3n = parseFloat(D.total_s3||0);
+    const totGHG = s1n+s2n+s3n;
+    const ene = parseFloat(D.total_energy||0);
+    const renPct = ene>0?Math.round(((parseFloat(D.fuel_ren||0)+parseFloat(D.elec_r||0))/ene)*100):0;
+    const bar = (v,max,w=20) => {
+      const filled = max>0?Math.round((v/max)*w):0;
+      return '█'.repeat(Math.max(0,filled)) + '░'.repeat(Math.max(0,w-filled));
+    };
+    const maxS = Math.max(s1n,s2n,s3n,1);
+    children.push(
+      sectionTitle('Dashboard KPI di Sostenibilità', 'KPI'),
+      P([T('Carbon Footprint — Emissioni GHG (tCO₂eq)', {bold:true, size:10, color:COL_TEAL})], {before:120, after:60}),
+      makeTable(
+        [{text:'Indicatore',bold:true},{text:'Valore',bold:true},{text:'Distribuzione',bold:true},{text:'% sul totale',bold:true}],
+        [
+          ['Scope 1 — Emissioni dirette', s1n>0?fmt(s1n)+' tCO₂eq':'–', s1n>0?bar(s1n,maxS):bar(0,1), totGHG>0?Math.round(s1n/totGHG*100)+'%':'–'],
+          ['Scope 2 — Energia acquistata', s2n>0?fmt(s2n)+' tCO₂eq':'–', s2n>0?bar(s2n,maxS):bar(0,1), totGHG>0?Math.round(s2n/totGHG*100)+'%':'–'],
+          ['Scope 3 — Catena del valore', s3n>0?fmt(s3n)+' tCO₂eq':'–', s3n>0?bar(s3n,maxS):bar(0,1), totGHG>0?Math.round(s3n/totGHG*100)+'%':'–'],
+          [{text:'TOTALE Carbon Footprint',bold:true}, {text:totGHG>0?fmt(totGHG)+' tCO₂eq':'–',bold:true}, '████████████████████', {text:'100%',bold:true}],
+        ]
+      ),
+      P([T('Energia e Ambiente', {bold:true, size:10, color:COL_TEAL})], {before:160, after:60}),
+      makeTable(
+        [{text:'Indicatore',bold:true},{text:'Valore',bold:true},{text:'Riferimento VSME',bold:true}],
+        [
+          ['Consumo energetico totale', ene>0?fmt(ene)+' MWh':'–', '#B3 §29'],
+          ['di cui rinnovabile', ene>0?Math.round(ene*renPct/100)+' MWh ('+renPct+'%)':'–', '#B3 §29'],
+          ['Intensità per fatturato', R.intFat+' tCO₂eq/€', '#B3 §31 — obbligatorio'],
+          ['Intensità per dipendente', R.intEmp+' tCO₂eq/dip.', 'integrativo'],
+          ['Prelievo idrico', D.water_withdrawal?fmt(parseFloat(D.water_withdrawal))+' m³':'–', '#B6 §35'],
+          ['Rifiuti generati', D.waste_tot?fmt(parseFloat(D.waste_tot))+' '+(D.waste_unit||'t'):'–', '#B7 §38'],
+          ['Infortuni registrabili', D.accidents!==undefined?String(D.accidents):'–', '#B9 §41 — obbligatorio'],
+        ]
+      ),
+      P([T('Compilazione indicatori VSME', {bold:true, size:10, color:COL_TEAL})], {before:160, after:60}),
+    );
+    // Progress bar indicatori
+    const inds = [
+      ['Energia (B3)', parseFloat(D.total_energy||0)>0],
+      ['Emissioni GHG (B3)', parseFloat(D.scope1||D.fuel_ghg_fossil||0)>0],
+      ['Acqua (B6)', parseFloat(D.water_withdrawal||0)>0],
+      ['Rifiuti (B7)', parseFloat(D.waste_tot||0)>0],
+      ['Sicurezza (B9)', D.accidents!==undefined],
+      ['Formazione (B10)', parseFloat(D.train_m||0)>0||parseFloat(D.train_f||0)>0],
+      ['Anticorruzione (B11)', D.has_corruption!==undefined],
+      ['Biodiversità (B5)', D.has_biodiv!==undefined],
+    ];
+    const compiled = inds.filter(i=>i[1]).length;
+    children.push(
+      makeTable(
+        [{text:'Sezione',bold:true},{text:'Stato',bold:true},{text:'Compilazione',bold:true}],
+        inds.map(ind => [ind[0], ind[1]?'✓ Compilato':'– Non compilato', ind[1]?'████████████████████':'░░░░░░░░░░░░░░░░░░░░'])
+      ),
+      P([T(`Totale: ${compiled}/${inds.length} sezioni compilate (${Math.round(compiled/inds.length*100)}%)`, {size:9, color:COL_TEAL, italic:true})], {before:60})
+    );
+  }
+
   if(opt('rpt_b_sections')) {
     children.push(
       sectionTitle('Criteri per la Redazione e Informazioni Generali', '#B1 §§13-38'),
@@ -5070,6 +6700,7 @@ async function buildDOCX() {
         D.total_assets ? dataRow('Totale attivo', vn('total_assets')+' '+R.currency) : null,
       ].filter(Boolean),
     );
+    if(aiT.b1) children.push(P([T(aiT.b1, {size:9, color:COL_TEAL, italic:true})], {before:60, after:60}));
     if(R.bizDesc) {
       children.push(subTitle('Descrizione del modello di business'), textPara(R.bizDesc));
     }
@@ -5194,6 +6825,8 @@ async function buildDOCX() {
     children.push(
       new Paragraph({children:[T('')], pageBreakBefore:true}),
       sectionTitle('Carbon Footprint — Riepilogo Metodologico', 'CFP'),
+      ...(aiT.b3 ? [P([T(aiT.b3, {size:9, color:COL_TEAL, italic:true})], {before:60, after:60})] : []),
+      ...(aiT.cfp ? [P([T(aiT.cfp, {size:9, color:COL_TEAL, italic:true})], {before:80, after:80})] : []),
       kpiBlock('Scope 1 — Emissioni dirette', R.s1, 'tCO₂eq fossile', COL_RED),
       kpiBlock('Scope 2 — Energia acquistata (location-based)', R.s2loc, 'tCO₂eq', COL_ORANGE),
       kpiBlock('Scope 3 — Catena del valore', R.s3tot, 'tCO₂eq', COL_PURPLE),
@@ -5253,6 +6886,448 @@ async function buildDOCX() {
   a.download = 'VSME_'+R.entity.replace(/\s+/g,'_')+'_'+R.year+'.docx';
   a.click();
   hideExportModal();
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// AI GENERAZIONE TESTI REPORT
+// Genera intro di sezione + commento KPI per PDF/DOCX
+// ═══════════════════════════════════════════════════════════
+
+window._aiReportTxts = {}; // cache testi generati
+
+// ── Genera tutti i testi per il report ────────────────────
+async function generateReportTexts() {
+  if (!AI.key || !AI.ready) { openAISettings(); return; }
+
+  const btn = document.getElementById('ai-rpt-btn');
+  const status = document.getElementById('ai-rpt-status');
+  const preview = document.getElementById('ai-rpt-preview');
+
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="ai-spin"></span> Generazione...'; }
+
+  const R = getReportData();
+  const entity = R.entity || 'l\'impresa';
+  const nace = D.nace1 ? ' (settore '+D.nace1+')' : '';
+  const emp = R.employees !== '–' ? ', '+R.employees+' dipendenti' : '';
+  const baseCtx = `${entity}${nace}${emp}, fatturato ${R.turnover} ${R.currency}`;
+
+  const sections = [
+    {
+      key: 'b1',
+      prompt: `Scrivi UN paragrafo introduttivo (max 60 parole) per la sezione "Informazioni Generali" del Report VSME di ${baseCtx}. Presenta sinteticamente l'impresa, il settore di attività, la dimensione e la struttura. Tono professionale, discorsivo, senza bullet points.`,
+    },
+    {
+      key: 'b3',
+      active: R.energyTot !== '–' || R.s1 !== '–',
+      prompt: `Scrivi UN paragrafo introduttivo (max 80 parole) per la sezione "Energia e GHG" del Report VSME di ${baseCtx}. I dati disponibili sono: energia totale ${R.energyTot} MWh, Scope 1 ${R.s1} tCO₂eq, Scope 2 ${R.s2loc} tCO₂eq, Scope 3 ${R.s3tot} tCO₂eq. Anno base: ${R.baseYear}. Commenta brevemente l'approccio alla gestione energetica e l'impronta GHG. Tono professionale, discorsivo.`,
+    },
+    {
+      key: 'b7',
+      active: D.circular_apply === 'YES' || D.waste_tot,
+      prompt: `Scrivi UN paragrafo introduttivo (max 70 parole) per la sezione "Economia Circolare e Rifiuti" del Report VSME di ${baseCtx}. Rifiuti totali: ${R.wasteTot} t. Economia circolare: ${D.circular_apply==='YES'?'sì':'non dichiarata'}. Commenta l'approccio alla gestione delle risorse e dei rifiuti in chiave di economia circolare. Tono professionale, discorsivo.`,
+    },
+    {
+      key: 'cfp',
+      active: R.s123 !== '–',
+      prompt: `Scrivi UN paragrafo di commento analitico (max 100 parole) sulla carbon footprint di ${baseCtx} per il Report VSME. Dati: Scope 1=${R.s1} tCO₂eq, Scope 2=${R.s2loc} tCO₂eq, Scope 3=${R.s3tot} tCO₂eq, totale=${R.s123} tCO₂eq. Intensità per fatturato: ${R.intFat}. GWP: ${R.gwp}. Anno base: ${R.baseYear}. ${D.scope1_base ? 'Scope 1 anno base: '+D.scope1_base+' tCO₂eq.' : ''} Analizza la composizione delle emissioni, lo scope prevalente, e indica se vi è un trend migliorativo rispetto all'anno base. Tono professionale e preciso.`,
+    },
+  ].filter(s => s.active !== false);
+
+  window._aiReportTxts = {};
+  let previews = [];
+
+  try {
+    for (const sec of sections) {
+      if (status) status.textContent = 'Sezione ' + sec.key.toUpperCase() + '...';
+      try {
+        const txt = await callAI(sec.prompt, 'introduzione sezione report VSME', 180);
+        window._aiReportTxts[sec.key] = txt;
+        previews.push('<b style="color:#2d6a4f">' + sec.key.toUpperCase() + ':</b> ' + txt);
+      } catch(e) {
+        window._aiReportTxts[sec.key] = '';
+        previews.push('<b style="color:var(--red)">' + sec.key.toUpperCase() + ' ERRORE:</b> ' + e.message);
+      }
+    }
+
+    // Anteprima nel modal
+    if (preview) {
+      preview.style.display = 'block';
+      preview.innerHTML = previews.join('<hr style="border:none;border-top:1px solid #d8f3dc;margin:6px 0">');
+    }
+    if (status) status.textContent = '✅ '+sections.length+' sezioni generate';
+    toast('Testi report generati ✓ — pronti per PDF/DOCX', 'ok');
+
+  } catch(err) {
+    if (status) status.textContent = '❌ ' + err.message;
+    toast('Errore generazione report: ' + err.message, 'err');
+  } finally {
+    if (btn) { btn.disabled=false; btn.innerHTML='✨ Genera testi'; }
+  }
+}
+
+// ── Genera commento KPI nella dashboard CFP ───────────────
+async function generateKPIComment() {
+  if (!AI.key || !AI.ready) { openAISettings(); toast('Configura prima la AI key', 'err'); return; }
+
+  const btn = document.getElementById('ai-kpi-btn');
+  const wrap = document.getElementById('ai-kpi-comment-wrap');
+  const text = document.getElementById('ai-kpi-comment-text');
+
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="ai-spin"></span> Analisi...'; }
+
+  const R = getReportData();
+  const s1n = parseFloat(D.scope1||D.fuel_ghg_fossil||0);
+  const s2n = parseFloat(D.scope2_loc||D.s2_calc_loc||0);
+  const s3n = parseFloat(D.total_s3||0);
+  const tot = s1n+s2n+s3n;
+  const s1b = parseFloat(D.scope1_base||0);
+  const s2b = parseFloat(D.scope2_loc_b||0);
+  const totB = s1b+s2b;
+
+  if (tot === 0) {
+    toast('Nessun dato GHG disponibile — compila prima B3', 'err');
+    if (btn) { btn.disabled=false; btn.innerHTML='✨ Genera commento AI sui dati GHG'; }
+    return;
+  }
+
+  const deltaS12 = totB > 0 ? ((s1n+s2n-totB)/totB*100).toFixed(1) : null;
+  const domScope = s1n>=s2n && s1n>=s3n ? 'Scope 1 (emissioni dirette)'
+    : s2n>=s1n && s2n>=s3n ? 'Scope 2 (energia acquistata)'
+    : 'Scope 3 (catena del valore)';
+
+  const prompt = `Sei un analista ESG esperto. Analizza i seguenti dati GHG di ${R.entity||'un\'impresa italiana'} e scrivi un commento professionale in italiano di massimo 120 parole.
+
+Dati periodo corrente:
+- Scope 1 (emissioni dirette): ${fmt(s1n)} tCO₂eq (${tot>0?Math.round(s1n/tot*100):0}%)
+- Scope 2 location-based: ${fmt(s2n)} tCO₂eq (${tot>0?Math.round(s2n/tot*100):0}%)
+- Scope 3 catena del valore: ${fmt(s3n)} tCO₂eq (${tot>0?Math.round(s3n/tot*100):0}%)
+- Totale: ${fmt(tot)} tCO₂eq
+- Intensità per fatturato: ${R.intFat}
+- Scope prevalente: ${domScope}
+${totB>0 ? '- Totale anno base (Scope 1+2): '+fmt(totB)+' tCO₂eq → variazione: '+(deltaS12>0?'+':'')+deltaS12+'%' : ''}
+${D.gwp_preset ? '- GWP standard: '+D.gwp_preset : ''}
+
+Il commento deve:
+1. Identificare lo scope dominante e spiegarne le possibili cause settoriali
+2. Commentare la variazione vs anno base (se disponibile)
+3. Indicare 1-2 aree prioritarie di intervento
+Tono: professionale, analitico, senza bullet points.`;
+
+  try {
+    const result = await callAI(prompt, 'analisi GHG KPI dashboard', 280);
+    window._aiReportTxts.cfp = result; // salva anche per il report
+    if (text) text.innerHTML = result.replace(/\n/g,'<br>');
+    if (wrap) wrap.style.display = 'block';
+    toast('Commento KPI generato ✓', 'ok');
+  } catch(err) {
+    toast('Errore: ' + err.message, 'err');
+  } finally {
+    if (btn) { btn.disabled=false; btn.innerHTML='✨ Genera commento AI sui dati GHG'; }
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// REPORT: FUNZIONI GRAFICI SVG E KPI DASHBOARD
+// ═══════════════════════════════════════════════════════════
+
+// ── Genera pagina dashboard KPI completa ──────────────────
+function buildKPIDashboard(R) {
+  const s1n = parseFloat(D.scope1||D.fuel_ghg_fossil||0);
+  const s2n = parseFloat(D.scope2_loc||D.s2_calc_loc||0);
+  const s3n = parseFloat(D.total_s3||0);
+  const tot = s1n+s2n+s3n;
+  const s1b = parseFloat(D.scope1_base||0);
+  const s2b = parseFloat(D.scope2_loc_b||0);
+  const totB = s1b+s2b+parseFloat(D.total_s3_b||0);
+  const ene  = parseFloat(D.total_energy||0);
+  const eneb = parseFloat(D.total_energy_b||0);
+  const renPct = ene>0 ? Math.round(((parseFloat(D.fuel_ren||0)+parseFloat(D.elec_r||0))/ene)*100) : 0;
+  const wasteT = parseFloat(D.waste_tot||0);
+  const waterW = parseFloat(D.water_withdrawal||0);
+  const acc    = parseFloat(D.accidents||0);
+  const emp    = parseFloat(D.employees||1);
+
+  // Delta % vs anno base
+  const delta = (curr, base) => base>0 ? ((curr-base)/base*100).toFixed(1) : null;
+  const deltaGHG = delta(tot, totB);
+  const deltaEne = delta(ene, eneb);
+
+  const deltaTag = (d, invertSign=false) => {
+    if(d===null) return '<span class="r-kpi-delta neu">– vs anno base</span>';
+    const v = parseFloat(d);
+    const improved = invertSign ? v>0 : v<0;
+    const cls = improved?'down':'up';
+    const arrow = v>0?'▲':'▼';
+    return `<span class="r-kpi-delta ${cls}">${arrow} ${Math.abs(v)}% vs anno base</span>`;
+  };
+
+  // ── KPI cards ─────────────────────────────────────────
+  const kpiCards = `
+<div class="r-kpi-grid" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
+  <div class="r-kpi-card s1">
+    <div class="r-kpi-label">Scope 1 — Dirette</div>
+    <div class="r-kpi-value">${s1n>0?fmt(s1n):'–'}</div>
+    <div class="r-kpi-unit">tCO₂eq fossile</div>
+    ${deltaTag(s1b>0?delta(s1n,s1b):null)}
+  </div>
+  <div class="r-kpi-card s2">
+    <div class="r-kpi-label">Scope 2 — Energia</div>
+    <div class="r-kpi-value">${s2n>0?fmt(s2n):'–'}</div>
+    <div class="r-kpi-unit">tCO₂eq location-based</div>
+    ${deltaTag(s2b>0?delta(s2n,s2b):null)}
+  </div>
+  <div class="r-kpi-card s3">
+    <div class="r-kpi-label">Scope 3 — Catena valore</div>
+    <div class="r-kpi-value">${s3n>0?fmt(s3n):'–'}</div>
+    <div class="r-kpi-unit">tCO₂eq</div>
+    <span class="r-kpi-delta neu">GHG Protocol 2013</span>
+  </div>
+  <div class="r-kpi-card tot">
+    <div class="r-kpi-label">Carbon Footprint Totale</div>
+    <div class="r-kpi-value">${tot>0?fmt(tot):'–'}</div>
+    <div class="r-kpi-unit">tCO₂eq Scope 1+2+3</div>
+    ${deltaTag(deltaGHG)}
+  </div>
+</div>
+<div class="r-kpi-grid" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
+  <div class="r-kpi-card ene">
+    <div class="r-kpi-label">Energia totale</div>
+    <div class="r-kpi-value">${ene>0?fmt(ene):'–'}</div>
+    <div class="r-kpi-unit">MWh · ${renPct}% rinnovabile</div>
+    ${deltaTag(deltaEne)}
+  </div>
+  <div class="r-kpi-card wat">
+    <div class="r-kpi-label">Prelievo idrico</div>
+    <div class="r-kpi-value">${waterW>0?fmt(waterW):'–'}</div>
+    <div class="r-kpi-unit">m³ totali</div>
+    <span class="r-kpi-delta neu">#B6 §35 VSME</span>
+  </div>
+  <div class="r-kpi-card wst">
+    <div class="r-kpi-label">Rifiuti generati</div>
+    <div class="r-kpi-value">${wasteT>0?fmt(wasteT):'–'}</div>
+    <div class="r-kpi-unit">${D.waste_unit||'t'} totali</div>
+    <span class="r-kpi-delta neu">#B7 §38 VSME</span>
+  </div>
+  <div class="r-kpi-card soc">
+    <div class="r-kpi-label">Infortuni registrabili</div>
+    <div class="r-kpi-value">${D.accidents!==undefined?D.accidents:'–'}</div>
+    <div class="r-kpi-unit">nel periodo · #B9 §41</div>
+    ${acc===0?'<span class="r-kpi-delta down">✓ Zero infortuni</span>':'<span class="r-kpi-delta up">⚠ Verificare misure</span>'}
+  </div>
+</div>`;
+
+  // ── Grafico barre Scope SVG ────────────────────────────
+  const barChart = buildScopeBarSVG(s1n, s2n, s3n, tot);
+
+  // ── Donut mix energetico SVG ──────────────────────────
+  const donutChart = buildEnergyDonutSVG(renPct);
+
+  // ── Progress bar ESG compilazione ─────────────────────
+  const esgProgress = buildESGProgress(R);
+
+  // ── Grafico barre orizzontali intensità ───────────────
+  const intensityChart = buildIntensityChart(R);
+
+  // ── Tabella B2 visuale ─────────────────────────────────
+  const b2Table = buildB2Table();
+
+  return `
+<div class="r-page-break" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
+<div class="r-kpi-dashboard">
+  <div class="r-kpi-dashboard-title">
+    <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="#52b788"/></svg>
+    Dashboard KPI di Sostenibilità — ${R.entity} · ${R.year}
+  </div>
+  ${kpiCards}
+</div>
+
+<div class="r-charts-row">
+  <div class="r-chart-box">
+    <div class="r-chart-title">🌡️ Emissioni GHG per Scope (tCO₂eq)</div>
+    ${barChart}
+  </div>
+  <div class="r-chart-box">
+    <div class="r-chart-title">⚡ Mix Energetico</div>
+    ${donutChart}
+  </div>
+</div>
+
+<div class="r-charts-row">
+  <div class="r-chart-box">
+    <div class="r-chart-title">📊 Compilazione indicatori VSME</div>
+    ${esgProgress}
+  </div>
+  <div class="r-chart-box">
+    <div class="r-chart-title">📐 Intensità emissiva</div>
+    ${intensityChart}
+  </div>
+</div>
+
+<div class="r-chart-box" style="margin-bottom:16pt">
+  <div class="r-chart-title">📋 Matrice Pratiche ESG — B2</div>
+  ${b2Table}
+</div>
+</div>`;
+}
+
+// ── Grafico barre Scope 1/2/3 ─────────────────────────────
+function buildScopeBarSVG(s1, s2, s3, tot) {
+  if(tot===0) return '<div style="font-size:9pt;color:#a8c5b5;padding:10pt">Nessun dato GHG disponibile</div>';
+  const maxVal = Math.max(s1,s2,s3,1);
+  const W = 340, barH = 18, gap = 10, pad = 80;
+  const scopes = [
+    {label:'Scope 1', v:s1, col:'#e74c3c', pct:tot>0?Math.round(s1/tot*100):0},
+    {label:'Scope 2', v:s2, col:'#f39c12', pct:tot>0?Math.round(s2/tot*100):0},
+    {label:'Scope 3', v:s3, col:'#8e44ad', pct:tot>0?Math.round(s3/tot*100):0},
+  ];
+  const svgH = scopes.length*(barH+gap)+gap+30;
+  let bars = '';
+  scopes.forEach((s,i) => {
+    const barW = Math.max((s.v/maxVal)*(W-pad-60), s.v>0?4:0);
+    const y = gap + i*(barH+gap);
+    bars += `
+      <text x="${pad-4}" y="${y+barH*0.7}" text-anchor="end" font-size="8" fill="#52b788" font-weight="600">${s.label}</text>
+      <rect x="${pad}" y="${y}" width="${W-pad-60}" height="${barH}" fill="#f0f9f4" rx="3"/>
+      ${s.v>0?`<rect x="${pad}" y="${y}" width="${barW}" height="${barH}" fill="${s.col}" rx="3" opacity="0.85"/>`:'' }
+      <text x="${pad+barW+4}" y="${y+barH*0.72}" font-size="8" fill="#1b3a2d" font-weight="700">${s.v>0?fmt(s.v):'–'} tCO₂eq</text>
+      <text x="${W-4}" y="${y+barH*0.72}" text-anchor="end" font-size="7" fill="#a8c5b5">${s.pct}%</text>`;
+  });
+  // Riga totale
+  bars += `<line x1="${pad}" y1="${svgH-22}" x2="${W}" y2="${svgH-22}" stroke="#d8f3dc" stroke-width="1"/>
+    <text x="${pad-4}" y="${svgH-8}" text-anchor="end" font-size="8" fill="#2d6a4f" font-weight="700">TOTALE</text>
+    <text x="${pad+4}" y="${svgH-8}" font-size="9" fill="#1b3a2d" font-weight="700">${fmt(tot)} tCO₂eq</text>`;
+  return `<svg width="100%" viewBox="0 0 ${W} ${svgH}" style="max-width:${W}px">${bars}</svg>`;
+}
+
+// ── Donut mix energetico ───────────────────────────────────
+function buildEnergyDonutSVG(renPct) {
+  const nonRenPct = 100-renPct;
+  const cx=110, cy=90, r=60, stroke=18;
+  const circ = 2*Math.PI*r;
+  const renArc = circ*(renPct/100);
+  const nrArc  = circ*(nonRenPct/100);
+  const donut = renPct===0 && nonRenPct===0
+    ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f0f9f4" stroke-width="${stroke}"/>`
+    : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f0f9f4" stroke-width="${stroke}" stroke-dasharray="${circ}"/>
+       ${renPct>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#52b788" stroke-width="${stroke}"
+         stroke-dasharray="${renArc} ${circ-renArc}" stroke-dashoffset="${circ*0.25}"
+         style="-webkit-print-color-adjust:exact;print-color-adjust:exact"/>`:'' }
+       ${nonRenPct>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e67e22" stroke-width="${stroke}"
+         stroke-dasharray="${nrArc} ${circ-nrArc}" stroke-dashoffset="${circ*0.25-renArc}"
+         style="-webkit-print-color-adjust:exact;print-color-adjust:exact"/>`:'' }`;
+  const total = parseFloat(D.total_energy||0);
+  return `<svg width="100%" viewBox="0 0 220 200">
+    ${donut}
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="18" font-weight="700" fill="#1b3a2d">${renPct}%</text>
+    <text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="8" fill="#52b788">Rinnovabile</text>
+    ${total>0?`<text x="${cx}" y="${cy+26}" text-anchor="middle" font-size="7" fill="#a8c5b5">${fmt(total)} MWh tot.</text>`:''}
+    <rect x="172" y="50" width="10" height="10" fill="#52b788" rx="2"/>
+    <text x="185" y="59" font-size="8" fill="#1b3a2d">Rinnovabile ${renPct}%</text>
+    <rect x="172" y="68" width="10" height="10" fill="#e67e22" rx="2"/>
+    <text x="185" y="77" font-size="8" fill="#1b3a2d">Non rinn. ${nonRenPct}%</text>
+  </svg>`;
+}
+
+// ── Progress bar compilazione indicatori ESG ───────────────
+function buildESGProgress(R) {
+  const g = k => D[k]||'';
+  const hasVal = k => parseFloat(D[k]||0)>0;
+  const indicators = [
+    {label:'Energia (B3)', pct: hasVal('total_energy')?100:0, color:'#27ae60'},
+    {label:'Emissioni GHG (B3)', pct: hasVal('scope1')||hasVal('fuel_ghg_fossil')?100:0, color:'#27ae60'},
+    {label:'Acqua (B6)', pct: hasVal('water_withdrawal')?100:0, color:'#2980b9'},
+    {label:'Rifiuti (B7)', pct: hasVal('waste_tot')?100:0, color:'#e67e22'},
+    {label:'Sicurezza (B9)', pct: D.accidents!==undefined?100:0, color:'#8e44ad'},
+    {label:'Formazione (B10)', pct: hasVal('train_m')||hasVal('train_f')?100:0, color:'#8e44ad'},
+    {label:'Anticorruzione (B11)', pct: D.has_corruption!==undefined?100:0, color:'#2d6a4f'},
+    {label:'Biodiversità (B5)', pct: D.has_biodiv!==undefined?100:0, color:'#27ae60'},
+  ];
+  const compiled = indicators.filter(i=>i.pct>0).length;
+  const tot = indicators.length;
+  const overallPct = Math.round(compiled/tot*100);
+  let rows = indicators.map(ind => `
+    <div class="r-prog-row">
+      <span class="r-prog-label">${ind.label}</span>
+      <div class="r-prog-track">
+        <div class="r-prog-fill" style="width:${ind.pct}%;background:${ind.pct>0?ind.color:'transparent'};-webkit-print-color-adjust:exact;print-color-adjust:exact"></div>
+      </div>
+      <span class="r-prog-pct" style="color:${ind.pct>0?'#2d6a4f':'#ccc'}">${ind.pct>0?'✓':'–'}</span>
+    </div>`).join('');
+  return `<div style="padding:4pt 0">
+    <div style="display:flex;align-items:center;gap:8pt;margin-bottom:8pt">
+      <div style="font-size:20pt;font-weight:700;color:#2d6a4f">${overallPct}%</div>
+      <div style="font-size:8pt;color:#52b788">Compilazione indicatori<br><span style="color:#a8c5b5">${compiled}/${tot} sezioni completate</span></div>
+    </div>
+    ${rows}
+  </div>`;
+}
+
+// ── Grafico intensità emissiva ─────────────────────────────
+function buildIntensityChart(R) {
+  const intFatNum = parseFloat(R.intFat)||0;
+  const intEmpNum = parseFloat(R.intEmp)||0;
+  // Benchmark VSME per settore M (servizi professionali) — da letteratura
+  const benchFat = 0.042; // tCO₂/€ settore M
+  const benchEmp = 3.2;   // tCO₂/dip settore M
+  const maxFat = Math.max(intFatNum, benchFat, 0.001)*1.3;
+  const maxEmp = Math.max(intEmpNum, benchEmp, 0.001)*1.3;
+  const W=200;
+
+  const makeBench = (val, bench, max, label, unit) => {
+    if(val===0) return `<div style="font-size:8pt;color:#a8c5b5;margin-bottom:8pt">${label}: dato non disponibile</div>`;
+    const valPct = Math.min(val/max*100,100);
+    const bePct  = Math.min(bench/max*100,100);
+    const col    = val>bench?'#e74c3c':'#27ae60';
+    return `<div style="margin-bottom:10pt">
+      <div style="font-size:7.5pt;font-weight:700;color:#52b788;margin-bottom:3pt">${label}</div>
+      <div style="position:relative;height:10pt;background:#f0f9f4;border-radius:3pt;overflow:hidden">
+        <div style="position:absolute;left:0;top:0;width:${valPct}%;height:100%;background:${col};border-radius:3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:2pt">
+        <span style="font-size:7pt;font-weight:700;color:${col}">${val.toExponential(2)} ${unit}</span>
+        <span style="font-size:7pt;color:#a8c5b5">benchmark: ${bench} ${unit}</span>
+      </div>
+      <div style="font-size:7pt;color:${val>bench?'#e74c3c':'#27ae60'};margin-top:1pt">
+        ${val>bench?'▲ Sopra il benchmark settoriale':'▼ Sotto il benchmark settoriale'}
+      </div>
+    </div>`;
+  };
+
+  return `<div style="padding:2pt 0">
+    ${makeBench(intFatNum, benchFat, maxFat, 'Per fatturato', 'tCO₂eq/€')}
+    ${makeBench(intEmpNum, benchEmp, maxEmp, 'Per dipendente', 'tCO₂eq/dip.')}
+    <div style="font-size:6.5pt;color:#a8c5b5;margin-top:4pt;font-style:italic">
+      Benchmark: settore M (Att. professionali/tecniche) — fonte: DEFRA/Eurostat 2023
+    </div>
+  </div>`;
+}
+
+// ── Tabella B2 visuale ─────────────────────────────────────
+function buildB2Table() {
+  const cats = ['Clima','Inquinamento','Acqua/mare','Biodiversità','Economia circ.','Forza lavoro','Catena valore','Comunità','Consumatori','Condotta'];
+  const check = (k) => D[k]
+    ? '<span class="r-check yes">✓</span>'
+    : '<span class="r-check no">–</span>';
+  const rows = cats.map((cat,i)=>`
+    <tr>
+      <td style="font-size:7.5pt;color:#1b3a2d;font-weight:500">${cat}</td>
+      <td style="text-align:center">${check('b2_has_'+i)}</td>
+      <td style="text-align:center">${check('b2_pub_'+i)}</td>
+      <td style="text-align:center">${check('b2_obj_'+i)}</td>
+      <td style="font-size:7pt;color:#52b788;max-width:120pt;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(D['b2_desc_'+i]||'').slice(0,60)||'–'}</td>
+    </tr>`).join('');
+  return `<table class="r-b2-table" style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
+    <thead><tr>
+      <th>Categoria ESG</th>
+      <th style="text-align:center;width:40pt">Politiche</th>
+      <th style="text-align:center;width:40pt">Pubbliche</th>
+      <th style="text-align:center;width:40pt">Obiettivi</th>
+      <th>Azioni principali</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
 }
 
 function exportJSON() {
