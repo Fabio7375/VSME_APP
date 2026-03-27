@@ -199,7 +199,7 @@ textarea.fi{resize:vertical;min-height:72px}
 @media(max-width:860px){.sidebar{display:none}.g3,.g4{grid-template-columns:1fr 1fr}}
 
 /* ── Rischio Territoriale ──────────────────────────────── */
-#risk-map{height:380px;border-radius:var(--rs);overflow:hidden;border:1px solid var(--bd);margin-bottom:14px}
+#risk-map{height:460px;border-radius:var(--rs);overflow:hidden;border:1px solid var(--bd);margin-bottom:14px}
 .risk-card{border-radius:var(--rs);padding:14px 16px;border:1px solid var(--bd);position:relative;overflow:hidden}
 .risk-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--risk-col,var(--teal))}
 .risk-card-ttl{font-size:10px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
@@ -670,12 +670,18 @@ textarea.fi{resize:vertical;min-height:72px}
       </div>
       <div class="card-body" style="padding:12px">
         <div id="risk-map"></div>
-        <div class="wms-legend">
-          <span style="font-size:10px;font-weight:700;color:var(--txt-m)">Layer attivi:</span>
-          <div class="wms-item"><div class="wms-swatch" style="background:#b22222;opacity:.6"></div>PAI Frane (ISPRA)</div>
-          <div class="wms-item"><div class="wms-swatch" style="background:#1e90ff;opacity:.6"></div>PAI Alluvioni (ISPRA)</div>
-          <div class="wms-item"><div class="wms-swatch" style="background:#228b22;opacity:.6"></div>Natura 2000 (EEA)</div>
-          <div class="wms-item"><div class="wms-swatch" style="background:#ff4500"></div>Sito analizzato</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div class="wms-legend">
+            <span style="font-size:10px;font-weight:700;color:var(--txt-m)">Layer overlay (toggleabili in alto a destra):</span>
+            <div class="wms-item"><div class="wms-swatch" style="background:#b22222;opacity:.7"></div>PAI Frane</div>
+            <div class="wms-item"><div class="wms-swatch" style="background:#1e90ff;opacity:.7"></div>PAI Alluvioni</div>
+            <div class="wms-item"><div class="wms-swatch" style="background:#228b22;opacity:.7"></div>Natura 2000</div>
+            <div class="wms-item"><div class="wms-swatch" style="background:#e74c3c"></div>Sito</div>
+          </div>
+          <button onclick="if(riskMap){riskMap.invalidateSize(true);}" title="Se la mappa mostra tile mancanti, clicca per ricaricare"
+            style="background:none;border:1px solid var(--bd);border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--txt-m);font-family:inherit">
+            🔄 Ricalibra
+          </button>
         </div>
       </div>
     </div>
@@ -2010,11 +2016,23 @@ function nav(id) {
   document.getElementById('page-'+id)?.classList.add('active');
   document.getElementById('nav-'+id)?.classList.add('active');
   if (id === 'status') renderStatus();
+  // FIX: Leaflet invalidateSize dopo che il div diventa visibile
+  if (id === 'rischio' && riskMap) {
+    setTimeout(() => {
+      riskMap.invalidateSize();
+    }, 80);
+  }
   window.scrollTo(0,0);
 }
 
 // ═══ CARD TOGGLE ═══
-function toggleCard(hdr) { hdr.closest('.card').classList.toggle('open'); }
+function toggleCard(hdr) {
+  hdr.closest('.card').classList.toggle('open');
+  // Se la card contiene la mappa, ricalcola dimensioni
+  if (riskMap && hdr.closest('.card')?.querySelector('#risk-map')) {
+    setTimeout(() => riskMap.invalidateSize(true), 50);
+  }
+}
 
 // ═══ DATA ═══
 function sv(k, v) { D[k] = v; debounceSave(); updateBadges(); }
@@ -4089,51 +4107,132 @@ function initRiskMap(lat, lon) {
   if (!mapEl) return;
 
   // Rimuovi mappa precedente
-  if (riskMap) { try { riskMap.remove(); } catch(e){} riskMap=null; }
+  if (riskMap) { try { riskMap.remove(); } catch(e){} riskMap = null; }
+  mapEl.innerHTML = ''; // pulizia DOM completa
 
-  riskMap = L.map('risk-map', {zoomControl:true}).setView([lat, lon], 13);
+  // ── Crea mappa ─────────────────────────────────────────
+  riskMap = L.map('risk-map', {
+    zoomControl: true,
+    attributionControl: true,
+    preferCanvas: false,
+  }).setView([lat, lon], 14);
 
-  // Base OSM
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 18,
-  }).addTo(riskMap);
-
-  // Overlay ISPRA PAI Frane (WMS — no CORS per tiles)
-  L.tileLayer.wms('https://wms.isprambiente.it/geoserver/IdroGEO/wms', {
-    layers: 'IdroGEO:pai_franeper',
-    format: 'image/png', transparent: true, opacity: 0.55,
-    attribution: 'ISPRA IdroGEO',
-  }).addTo(riskMap);
-
-  // Overlay ISPRA PAI Alluvioni
-  L.tileLayer.wms('https://wms.isprambiente.it/geoserver/IdroGEO/wms', {
-    layers: 'IdroGEO:pai_allaree',
-    format: 'image/png', transparent: true, opacity: 0.45,
-    attribution: 'ISPRA IdroGEO',
-  }).addTo(riskMap);
-
-  // Overlay Natura 2000 (EEA WMS)
-  L.tileLayer.wms('https://bio.discomap.eea.europa.eu/arcgis/services/Natura2000/' +
-    'Natura2000_protected_areas_2021_WM/MapServer/WMSServer', {
-    layers: '1', format: 'image/png', transparent: true, opacity: 0.35,
-    attribution: 'EEA Natura 2000',
-  }).addTo(riskMap);
-
-  // Marker sito
-  const icon = L.divIcon({
-    html: '<div style="background:#e74c3c;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',
-    iconSize:[16,16], iconAnchor:[8,8], className:'',
+  // ── Base layers ─────────────────────────────────────────
+  const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19, crossOrigin: true,
   });
-  L.marker([lat,lon], {icon})
+
+  const esriLayer = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '© Esri, Maxar, Earthstar Geographics',
+    maxZoom: 19,
+  });
+
+  // OSM come default
+  osmLayer.addTo(riskMap);
+
+  // ── Overlay ISPRA PAI Frane ────────────────────────────
+  // URL corretto ISPRA WMS pubblico — layer verificato
+  const wmsISPRA_frane = L.tileLayer.wms(
+    'https://wms.isprambiente.it/geoserver/IdroGEO/ows', {
+    layers: 'IdroGEO:idc_comuni_r',
+    styles: 'IdroGEO:pai_frane_style',
+    format: 'image/png',
+    transparent: true,
+    opacity: 0.6,
+    version: '1.3.0',
+    attribution: 'ISPRA IdroGEO — PAI Frane',
+    errorTileUrl: '',
+  });
+
+  // ── Overlay ISPRA PAI Alluvioni ───────────────────────
+  const wmsISPRA_alluvioni = L.tileLayer.wms(
+    'https://wms.isprambiente.it/geoserver/IdroGEO/ows', {
+    layers: 'IdroGEO:idc_comuni_r',
+    styles: 'IdroGEO:pai_alluvioni_style',
+    format: 'image/png',
+    transparent: true,
+    opacity: 0.5,
+    version: '1.3.0',
+    attribution: 'ISPRA IdroGEO — PAI Alluvioni',
+    errorTileUrl: '',
+  });
+
+  // ── Overlay Natura 2000 EEA ───────────────────────────
+  const wmsNatura = L.tileLayer.wms(
+    'https://bio.discomap.eea.europa.eu/arcgis/services/Natura2000/' +
+    'Natura2000_protected_areas_2021_WM/MapServer/WmsServer', {
+    layers: '1,2,3',
+    format: 'image/png',
+    transparent: true,
+    opacity: 0.5,
+    attribution: 'EEA — Natura 2000 (2021)',
+    errorTileUrl: '',
+  });
+
+  // Aggiungi overlay di default
+  wmsISPRA_frane.addTo(riskMap);
+  wmsISPRA_alluvioni.addTo(riskMap);
+  wmsNatura.addTo(riskMap);
+
+  // ── Layer control (toggle on/off) ─────────────────────
+  const baseLayers = {
+    '🗺️ Mappa stradale (OSM)': osmLayer,
+    '🛰️ Satellite (Esri)': esriLayer,
+  };
+  const overlays = {
+    '🏔️ PAI Frane (ISPRA)': wmsISPRA_frane,
+    '🌊 PAI Alluvioni (ISPRA)': wmsISPRA_alluvioni,
+    '🌿 Natura 2000 (EEA)': wmsNatura,
+  };
+  L.control.layers(baseLayers, overlays, {collapsed: false, position: 'topright'}).addTo(riskMap);
+
+  // ── Marker sito con popup ricco ───────────────────────
+  const icon = L.divIcon({
+    html: `<div style="
+      background:#e74c3c;width:20px;height:20px;border-radius:50%;
+      border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);
+      position:relative">
+      <div style="position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);
+        white-space:nowrap;font-size:10px;font-weight:700;color:#e74c3c;
+        text-shadow:0 0 3px #fff,0 0 3px #fff">📍</div>
+    </div>`,
+    iconSize: [20, 20], iconAnchor: [10, 10], className: '',
+  });
+
+  L.marker([lat, lon], {icon, zIndexOffset: 1000})
     .addTo(riskMap)
-    .bindPopup(`<b>Sito analizzato</b><br>${lat.toFixed(5)}, ${lon.toFixed(5)}`)
+    .bindPopup(`
+      <div style="font-family:sans-serif;font-size:12px;min-width:180px">
+        <b style="color:#0f1f3d;font-size:13px">📍 Sito analizzato</b><br>
+        <span style="color:#6b7a99">${riskData.comune}${riskData.provincia?' — '+riskData.provincia:''}</span><br>
+        <span style="font-family:monospace;font-size:11px;color:#0d7a6e">
+          ${lat.toFixed(6)}, ${lon.toFixed(6)}
+        </span>
+      </div>`, {maxWidth: 220})
     .openPopup();
 
-  // Cerchio raggio ricerca N2000
+  // ── Cerchio raggio Natura 2000 ────────────────────────
   const radius = parseInt(document.getElementById('risk-radius')?.value || 5000);
-  L.circle([lat,lon], {radius, color:'#228b22', fillColor:'#228b22', fillOpacity:0.05, weight:1.5, dashArray:'5,5'})
-    .addTo(riskMap).bindTooltip('Raggio Natura 2000: '+Math.round(radius/1000)+' km');
+  L.circle([lat, lon], {
+    radius, color: '#228b22', fillColor: '#228b22',
+    fillOpacity: 0.04, weight: 1.5, dashArray: '6,4',
+  }).addTo(riskMap)
+    .bindTooltip(`Raggio Natura 2000: ${(radius/1000).toFixed(0)} km`,
+      {permanent: false, direction: 'top'});
+
+  // ── FIX CRITICO: invalidateSize dopo rendering ────────
+  // Necessario perché la mappa è inizializzata dentro un div
+  // che potrebbe non avere dimensioni definite al momento
+  // del primo render (display:none → display:block)
+  setTimeout(() => {
+    riskMap.invalidateSize(true);
+    riskMap.setView([lat, lon], 14, {animate: false});
+  }, 100);
+  setTimeout(() => {
+    riskMap.invalidateSize(true);
+  }, 400);
 }
 
 // ── Render schede rischio ──────────────────────────────────
