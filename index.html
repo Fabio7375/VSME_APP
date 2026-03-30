@@ -453,6 +453,53 @@ textarea.fi{resize:vertical;min-height:72px}
 .nace-opt-code{font-family:'DM Mono',monospace;font-weight:700;color:var(--navy);margin-right:6px;font-size:11px}
 .nace-grp{padding:5px 10px;font-size:10px;font-weight:700;color:var(--txt-m);background:#f5f7fb;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--bd);position:sticky;top:0}
 .nace-empty{padding:12px;font-size:12px;color:var(--txt-l);text-align:center}
+/* ── Stakeholder / IRO / Governance ──────────────────────── */
+.ctx-guide{background:#f0f9f4;border:1px solid #b7e4c7;border-radius:var(--rx);padding:12px 16px;margin-bottom:14px}
+.ctx-guide-ttl{font-size:11px;font-weight:700;color:#2d6a4f;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ctx-guide-q{font-size:12px;color:#1b3a2d;padding:3px 0;display:flex;align-items:center;gap:6px}
+.ctx-guide-q::before{content:"→";color:#52b788;font-weight:700;flex-shrink:0}
+.stk-tbl{width:100%;border-collapse:collapse}
+.stk-tbl th{background:#f0f4fa;padding:8px 10px;font-size:10px;font-weight:700;color:var(--txt-m);text-align:left;border-bottom:2px solid var(--bd);text-transform:uppercase;letter-spacing:.3px}
+.stk-tbl td{padding:5px 6px;border-bottom:1px solid var(--bd-l);vertical-align:middle}
+.stk-tbl tr:last-child td{border-bottom:none}
+.stk-tbl .fi{height:30px;font-size:12px}
+.stk-summary{background:var(--teal-pale);border:1px solid var(--teal-bd);border-radius:var(--rs);padding:12px 16px;margin-top:12px}
+.stk-sum-ttl{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.stk-sum-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stk-chip{background:var(--teal);color:#fff;border-radius:12px;padding:3px 10px;font-size:11px;font-weight:600}
+.stk-topic-chip{background:var(--navy);color:rgba(255,255,255,.8);border-radius:10px;padding:2px 8px;font-size:10px}
+.iro-tbl{width:100%;border-collapse:collapse;min-width:700px}
+.iro-tbl th{background:#f0f4fa;padding:8px 10px;font-size:10px;font-weight:700;color:var(--txt-m);text-align:left;border-bottom:2px solid var(--bd);text-transform:uppercase;letter-spacing:.3px}
+.iro-tbl td{padding:5px 6px;border-bottom:1px solid var(--bd-l);vertical-align:middle}
+.iro-tbl tr:last-child td{border-bottom:none}
+.iro-tbl .fi{height:30px;font-size:12px}
+.iro-pri{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;min-width:60px}
+.iro-pri.high{background:#fef2f2;color:#dc2626}
+.iro-pri.medium{background:#fffbeb;color:#d97706}
+.iro-pri.low{background:#f0fdf4;color:#16a34a}
+.iro-pri.none{background:var(--bd-l);color:var(--txt-l)}
+.iro-summary{background:var(--navy);border-radius:var(--rs);padding:14px 16px;margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+.iro-sum-item{flex:1;min-width:100px}
+.iro-sum-lbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.iro-sum-val{font-size:16px;font-weight:700;color:#fff;font-family:'DM Mono',monospace}
+.gov-q-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--bd);border-radius:var(--rx);margin-bottom:8px;transition:border-color .15s}
+.gov-q-row:hover{border-color:var(--teal-bd)}
+.gov-q-lbl{flex:1;font-size:13px;line-height:1.4}
+.gov-q-note{font-size:11px;color:var(--txt-m);margin-top:2px}
+.gov-maturity{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--rs);margin-top:14px;border:2px solid}
+.gov-maturity.base{background:#fff8f0;border-color:#f0c060;color:#7c4a00}
+.gov-maturity.intermedio{background:#eaf4fb;border-color:#2980b9;color:#1a5276}
+.gov-maturity.avanzato{background:#edf9f2;border-color:#27ae60;color:#1e8449}
+.gov-maturity-ico{font-size:24px;flex-shrink:0}
+.gov-maturity-body h4{font-size:15px;font-weight:700;margin-bottom:3px}
+.gov-maturity-body p{font-size:12px;opacity:.85;line-height:1.5}
+.coh-alerts{margin-top:0}
+.coh-alert{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:var(--rx);margin-bottom:8px;font-size:12px;line-height:1.5}
+.coh-alert.warn{background:#fff8f0;border:1px solid #fde8c8}
+.coh-alert.err{background:var(--red-p);border:1px solid #f5c0bb}
+.coh-alert.ok{background:var(--grn-p);border:1px solid #b7e4c7}
+.coh-alert-ico{font-size:16px;flex-shrink:0;margin-top:1px}
+.coh-alert-body strong{display:block;margin-bottom:2px;font-weight:700}
 </style>
 </head>
 <body>
@@ -481,6 +528,17 @@ textarea.fi{resize:vertical;min-height:72px}
     <div class="sb-ico" style="background:rgba(13,122,110,.18)">📋</div>
     <div class="sb-lbl"><div class="sb-name">Informazioni Relazione</div><div class="sb-sub">Entità, periodo, valuta</div></div>
     <span class="sb-badge empty" id="badge-info">–</span>
+  </div>
+  <div class="sb-sec">Analisi di Contesto ESG</div>
+  <div class="sb-item" onclick="nav('stakeholder')" id="nav-stakeholder">
+    <div class="sb-ico" style="background:rgba(109,40,217,.18)">👥</div>
+    <div class="sb-lbl"><div class="sb-name">Stakeholder</div><div class="sb-sub">Chi influenza e chi è impattato</div></div>
+    <span class="sb-badge empty" id="badge-stakeholder">–</span>
+  </div>
+  <div class="sb-item" onclick="nav('iro')" id="nav-iro">
+    <div class="sb-ico" style="background:rgba(192,57,43,.18)">⚖️</div>
+    <div class="sb-lbl"><div class="sb-name">IRO – Priorità ESG</div><div class="sb-sub">Impatti · Rischi · Opportunità</div></div>
+    <span class="sb-badge empty" id="badge-iro">–</span>
   </div>
   <div class="sb-sec">Modulo Base (B)</div>
   <div class="sb-item" onclick="nav('b1')" id="nav-b1">
@@ -679,11 +737,160 @@ textarea.fi{resize:vertical;min-height:72px}
 </div>
 
 
+<!-- ===== STAKEHOLDER ===== -->
+<div id="page-stakeholder" class="page">
+  <div class="phdr">
+    <div class="pref">🎯 Analisi di Contesto — Passo 1 di 2</div>
+    <h2>Stakeholder – Chi influenza e chi è impattato</h2>
+    <p>Identifica i soggetti rilevanti per la tua azienda. Questa mappatura guiderà la definizione degli IRO e delle priorità ESG.</p>
+  </div>
+  <div class="pb-wrap"><span class="pb-lbl">Completamento</span><div class="pb-track"><div class="pb-fill" id="pb-stakeholder" style="width:0%"></div></div><span class="pb-pct" id="pbt-stakeholder">0%</span></div>
+  <div class="ctx-guide">
+    <div class="ctx-guide-ttl">💡 Domande guida</div>
+    <div class="ctx-guide-q">Chi può influenzare il tuo business (clienti, investitori, enti regolatori)?</div>
+    <div class="ctx-guide-q">Chi è impattato dalle tue attività (comunità locali, fornitori, ambiente)?</div>
+    <div class="ctx-guide-q">Con chi hai già un dialogo attivo e strutturato?</div>
+  </div>
+  <div class="card open">
+    <div class="card-hdr" onclick="toggleCard(this)"><div class="card-ico" style="background:rgba(109,40,217,.12)">👥</div><div class="card-ttls"><div class="card-ttl">Mappa degli Stakeholder</div><div class="card-sub">Rilevanza, temi ESG rilevanti, frequenza di dialogo</div></div><span class="chevron">▼</span></div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table class="stk-tbl">
+          <thead><tr>
+            <th style="width:28px">#</th>
+            <th style="min-width:140px">Stakeholder</th>
+            <th style="min-width:110px">Personalizzato</th>
+            <th style="width:110px">Rilevanza</th>
+            <th style="min-width:180px">Temi ESG rilevanti</th>
+            <th style="min-width:130px">Frequenza dialogo</th>
+            <th style="width:30px"></th>
+          </tr></thead>
+          <tbody id="stk-tbody"></tbody>
+        </table>
+      </div>
+      <button class="btn-dash" onclick="addStakeholderRow()">+ Aggiungi stakeholder</button>
+      <div class="stk-summary" style="margin-top:14px">
+        <div class="stk-sum-ttl">📊 Riepilogo automatico</div>
+        <div id="stk-summary-out"><p style="font-size:12px;color:var(--txt-l);font-style:italic">Inserisci almeno uno stakeholder per vedere il riepilogo.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card open" style="margin-top:4px">
+    <div class="card-hdr" onclick="toggleCard(this)"><div class="card-ico" style="background:rgba(109,40,217,.12)">✍️</div><div class="card-ttls"><div class="card-ttl">Testo Discorsivo — Analisi Stakeholder</div><div class="card-sub">Per il report VSME — generato dall'AI dai dati inseriti</div></div><span class="chevron">▼</span></div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--txt-m);margin-bottom:10px;line-height:1.5">Paragrafo narrativo per il report VSME che descrive la mappatura degli stakeholder e i temi ESG emersi. Puoi generarlo automaticamente dai dati inseriti oppure usare il widget ✨ con parole chiave.</div>
+      <textarea class="fi" id="f_ai_stk_comment" data-ctx="analisi degli stakeholder ESG e temi prioritari identificati" rows="5" placeholder="Clicca ⚡ Genera da dati per creare automaticamente il testo dagli stakeholder inseriti..." oninput="sv('ai_stk_comment',this.value)"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-teal" style="font-size:11px;padding:5px 14px" onclick="runAIFromData('f_ai_stk_comment','stakeholder')" id="ai-btn-stk-auto">⚡ Genera da dati stakeholder</button>
+        <span style="font-size:11px;color:var(--txt-l)">oppure usa il widget ✨ qui sotto per parole chiave</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;margin-top:12px">
+    <button class="btn btn-teal" onclick="nav('iro')">Avanti: definisci gli IRO →</button>
+  </div>
+</div>
+
+<!-- ===== IRO ===== -->
+<div id="page-iro" class="page">
+  <div class="phdr">
+    <div class="pref">⚖️ Analisi di Contesto — Passo 2 di 2</div>
+    <h2>IRO – Impatti, Rischi e Opportunità ESG</h2>
+    <p>Valuta ogni tema ESG per impatto generato, rischio subito e opportunità potenziale. La priorità viene calcolata automaticamente. Gli IRO ad alta priorità devono trovare risposta nelle pratiche B2.</p>
+  </div>
+  <div class="pb-wrap"><span class="pb-lbl">Completamento</span><div class="pb-track"><div class="pb-fill" id="pb-iro" style="width:0%"></div></div><span class="pb-pct" id="pbt-iro">0%</span></div>
+  <div class="ctx-guide">
+    <div class="ctx-guide-ttl">💡 Domande guida</div>
+    <div class="ctx-guide-q">Dove la tua attività genera impatti ambientali o sociali rilevanti?</div>
+    <div class="ctx-guide-q">Quali rischi ESG possono influire su costi, ricavi o reputazione?</div>
+    <div class="ctx-guide-q">Esistono opportunità legate alla sostenibilità (efficienza, mercato, innovazione)?</div>
+  </div>
+  <div class="card open">
+    <div class="card-hdr" onclick="toggleCard(this)"><div class="card-ico" style="background:rgba(192,57,43,.12)">⚖️</div><div class="card-ttls"><div class="card-ttl">Matrice IRO – Doppia Materialità semplificata</div><div class="card-sub">Priorità = max(Impatto, Rischio, Opportunità) · auto-calcolata</div></div><span class="chevron">▼</span></div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table class="iro-tbl">
+          <thead><tr>
+            <th style="width:28px">#</th>
+            <th style="min-width:190px">Tema ESG</th>
+            <th style="width:105px">Impatto<br><span style="font-weight:400;font-size:9px;text-transform:none">generato</span></th>
+            <th style="width:105px">Rischio<br><span style="font-weight:400;font-size:9px;text-transform:none">subito</span></th>
+            <th style="width:105px">Opportunità<br><span style="font-weight:400;font-size:9px;text-transform:none">potenziale</span></th>
+            <th style="width:95px">Priorità<br><span style="font-weight:400;font-size:9px;text-transform:none">auto-calc.</span></th>
+            <th style="width:30px"></th>
+          </tr></thead>
+          <tbody id="iro-tbody"></tbody>
+        </table>
+      </div>
+      <button class="btn-dash" onclick="addIRORow()">+ Aggiungi tema ESG</button>
+      <div class="iro-summary" id="iro-summary-out" style="margin-top:12px">
+        <div class="iro-sum-item"><div class="iro-sum-lbl">Inserisci temi per il riepilogo</div><div class="iro-sum-val">–</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card open" style="margin-top:4px">
+    <div class="card-hdr" onclick="toggleCard(this)"><div class="card-ico" style="background:rgba(192,57,43,.12)">✍️</div><div class="card-ttls"><div class="card-ttl">Testo Discorsivo — Doppia Materialità IRO</div><div class="card-sub">Per il report VSME — generato dall'AI dalla matrice IRO</div></div><span class="chevron">▼</span></div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--txt-m);margin-bottom:10px;line-height:1.5">Paragrafo narrativo che descrive metodologia e risultati della valutazione IRO. Generato automaticamente dalla matrice inserita.</div>
+      <textarea class="fi" id="f_ai_iro_comment" data-ctx="sintesi della doppia materialità: impatti rischi opportunità ESG prioritari" rows="5" placeholder="Clicca ⚡ Genera da dati per creare il testo dalla matrice IRO compilata..." oninput="sv('ai_iro_comment',this.value)"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-teal" style="font-size:11px;padding:5px 14px" onclick="runAIFromData('f_ai_iro_comment','iro')" id="ai-btn-iro-auto">⚡ Genera da dati IRO</button>
+        <span style="font-size:11px;color:var(--txt-l)">oppure usa il widget ✨ qui sotto per parole chiave</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:#fff8f0;border:1px solid #fde8c8;border-radius:var(--rx);padding:12px 16px;margin-top:12px;font-size:12px;color:#7c4a00;line-height:1.5">
+    <strong style="display:block;margin-bottom:4px">💡 Come si usa</strong>
+    Gli IRO ad alta priorità devono trovare risposta nelle pratiche e iniziative <strong>B2</strong>. Nella colonna <em>"Collegato a IRO"</em> di B2 potrai associare ogni pratica a un tema. Troverai un <strong>controllo di coerenza automatico</strong> nella Dashboard Esito.
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:12px">
+    <button class="btn btn-ghost" style="background:var(--navy);color:#fff" onclick="nav('stakeholder')">← Stakeholder</button>
+    <button class="btn btn-teal" onclick="nav('b1')">Avanti: B1 Governance →</button>
+  </div>
+</div>
+
 <!-- ===== B1 ===== -->
 <div id="page-b1" class="page">
   <div class="phdr"><div class="pref">📌 §§ 13-38</div><h2>B1 – Criteri per la Redazione e Informazioni Generali dell'Impresa</h2>
   <p>Opzione di rendicontazione, forma giuridica, settore NACE, dimensioni, filiali, certificazioni, siti operativi.</p></div>
   <div class="pb-wrap"><span class="pb-lbl">Completamento B1</span><div class="pb-track"><div class="pb-fill" id="pb-b1" style="width:0%"></div></div><span class="pb-pct" id="pbt-b1">0%</span></div>
+
+  <!-- GOVERNANCE CARD -->
+  <div class="card open" id="gov-card">
+    <div class="card-hdr" onclick="toggleCard(this)"><div class="card-ico" style="background:rgba(184,151,58,.15)">🎯</div><div class="card-ttls"><div class="card-ttl">Indirizzo Strategico ESG</div><div class="card-sub">Governance e integrazione ESG nell'organizzazione — 4 domande chiave</div></div><span class="chevron">▼</span></div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--txt-m);margin-bottom:14px;line-height:1.5">Le risposte definiscono il livello di maturità della governance ESG. Rispondi onestamente: guidano la strategia, non un punteggio.</p>
+      <div class="gov-q-row">
+        <div class="gov-q-lbl"><strong>L'ESG è integrato nella strategia aziendale?</strong><div class="gov-q-note">Es. piano industriale, obiettivi di business, missione aziendale</div></div>
+        <label class="tgl"><input type="checkbox" id="f_gov_strategy" onchange="sv('gov_strategy',this.checked);calcGovernanceMaturity()"><span class="tgl-sl"></span></label>
+      </div>
+      <div class="gov-q-row">
+        <div class="gov-q-lbl"><strong>Esiste un responsabile o comitato ESG nominato?</strong><div class="gov-q-note">Es. ESG Manager, Comitato Sostenibilità, Amministratore Delegato delegato</div></div>
+        <label class="tgl"><input type="checkbox" id="f_gov_responsible" onchange="sv('gov_responsible',this.checked);calcGovernanceMaturity()"><span class="tgl-sl"></span></label>
+      </div>
+      <div class="gov-q-row">
+        <div class="gov-q-lbl"><strong>Il CdA / organo di governance riceve report ESG periodici?</strong><div class="gov-q-note">Es. aggiornamento trimestrale, review annuale integrata a bilancio</div></div>
+        <label class="tgl"><input type="checkbox" id="f_gov_board" onchange="sv('gov_board',this.checked);calcGovernanceMaturity()"><span class="tgl-sl"></span></label>
+      </div>
+      <div class="gov-q-row">
+        <div class="gov-q-lbl"><strong>Gli obiettivi ESG sono collegati a KPI aziendali misurabili?</strong><div class="gov-q-note">Es. riduzione emissioni %, zero infortuni, % turnover dipendenti, pay gap</div></div>
+        <label class="tgl"><input type="checkbox" id="f_gov_kpi" onchange="sv('gov_kpi',this.checked);calcGovernanceMaturity()"><span class="tgl-sl"></span></label>
+      </div>
+      <div id="gov-maturity-out"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--bd-l);padding-top:14px">
+        <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px">✍️ Testo discorsivo — Governance ESG (per il report)</div>
+        <textarea class="fi" id="f_ai_gov_comment" data-ctx="commento sul livello di governance ESG e piano di miglioramento aziendale" rows="4" placeholder="Clicca ⚡ Genera da dati per creare il testo dal livello di maturità calcolato..." oninput="sv('ai_gov_comment',this.value)"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-teal" style="font-size:11px;padding:5px 14px" onclick="runAIFromData('f_ai_gov_comment','governance')" id="ai-btn-gov-auto">⚡ Genera da dati governance</button>
+          <span style="font-size:11px;color:var(--txt-l)">oppure usa il widget ✨ qui sotto per parole chiave</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="card open">
     <div class="card-hdr" style="cursor:default"><div class="card-ico" style="background:rgba(13,122,110,.1)">📝</div><div class="card-ttls"><div class="card-ttl">Criteri per la Redazione</div><div class="card-sub">#B1 13 — §13 — Opzione di rendicontazione VSME selezionata in Avvio</div></div></div>
@@ -967,8 +1174,9 @@ textarea.fi{resize:vertical;min-height:72px}
             <th style="width:75px">Pratiche/<br>Politiche?</th>
             <th style="width:65px">Pubbliche?</th>
             <th style="width:65px">Obiettivi?</th>
-            <th style="min-width:190px">Descrizione + azioni<br><span style="font-weight:400;font-size:9px">(se risposta SÌ)</span></th>
-            <th style="min-width:150px">Obiettivi specifici<br><span style="font-weight:400;font-size:9px">(se obiettivi = SÌ)</span></th>
+            <th style="min-width:130px">Finalità<br><span style="font-weight:400;font-size:9px">Motivo dell'azione</span></th>
+            <th style="min-width:190px">Descrizione + azioni<br><span style="font-weight:400;font-size:9px">Es. monitoriamo consumi mensili</span></th>
+            <th style="min-width:150px">Obiettivi specifici<br><span style="font-weight:400;font-size:9px">Es. riduzione 10% in 12 mesi</span></th>
             <th style="min-width:150px">Livello gerarchico<br>responsabile</th>
           </tr></thead>
           <tbody id="b2-tbody"></tbody>
@@ -1908,6 +2116,40 @@ textarea.fi{resize:vertical;min-height:72px}
     <div class="card-body" style="display:block"><div class="comp-list" id="comp-list"></div></div>
   </div>
 
+  <!-- ══════════════════════════════════════════════════════
+       SEZIONE C — AI INSIGHTS ESG
+  ══════════════════════════════════════════════════════ -->
+  <div style="margin:20px 0 6px;font-size:13px;font-weight:700;color:var(--navy)">✨ AI Insights — Analisi di Contesto ESG</div>
+  <div class="card" id="ai-insights-card" style="margin-bottom:14px">
+    <div class="card-hdr" onclick="toggleCard(this)">
+      <div class="card-ico" style="background:rgba(109,40,217,.1)">✨</div>
+      <div class="card-ttls"><div class="card-ttl">Testi narrativi per il report — Stakeholder · IRO · Governance</div><div class="card-sub">Generati dall'AI dai dati inseriti — inclusi automaticamente in PDF e DOCX</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body" id="ai-insights-body">
+      <div id="ai-insights-out"></div>
+      <button class="btn btn-teal" style="margin-top:10px;font-size:12px" onclick="generateAllContextAI()" id="ai-ctx-btn">✨ Genera tutti i testi di contesto ESG</button>
+      <span id="ai-ctx-status" style="font-size:11px;color:var(--txt-m);margin-left:10px"></span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SEZIONE D — CONTROLLO COERENZA ESG
+  ══════════════════════════════════════════════════════ -->
+  <div style="margin:20px 0 6px;font-size:13px;font-weight:700;color:var(--navy)">🔍 Controllo Coerenza ESG</div>
+  <div class="card open" style="margin-bottom:14px">
+    <div class="card-hdr" onclick="toggleCard(this)">
+      <div class="card-ico" style="background:rgba(192,57,43,.1)">🔍</div>
+      <div class="card-ttls"><div class="card-ttl">Verifica Stakeholder → IRO → Iniziative</div><div class="card-sub">Controllo automatico di coerenza tra i moduli</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="coh-alerts" id="coh-out">
+        <div class="coh-alert ok"><span class="coh-alert-ico">✅</span><div class="coh-alert-body"><strong>In attesa di verifica</strong>Naviga su questa pagina dopo aver compilato Stakeholder, IRO e B2 per vedere i controlli.</div></div>
+      </div>
+    </div>
+  </div>
+
   <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <button class="btn btn-teal" onclick="showExportModal()" style="font-size:14px;padding:11px 22px">📄 Esporta Report (PDF / DOCX)</button>
     <button class="btn btn-ghost" style="background:var(--card);color:var(--navy);border:1.5px solid var(--bd)" onclick="exportJSON()">⬇ JSON XBRL-ready</button>
@@ -2349,6 +2591,8 @@ let selMod_ = '';
 // ═══ INIT ═══
 window.onload = () => {
   loadData();
+  restoreStakeholderRows();
+  restoreIRORows();
   buildB2();
   buildS3rows();
   buildC6checks();
@@ -2357,6 +2601,7 @@ window.onload = () => {
   addFuelRow();
   addSiteRow();
   updateAll();
+  setTimeout(() => { calcGovernanceMaturity(); }, 150);
   setTimeout(() => {
     [2,4].forEach(id => calcS3Cat(id));
   }, 300);
@@ -2503,6 +2748,8 @@ function showEl(id, v) { const el = document.getElementById(id); if(el) el.style
 // ═══ PROGRESS ═══
 const PROG_FIELDS = {
   info: ['entity_name','currency','identifier','start_date','end_date'],
+  stakeholder: ['stk_name_1','stk_rel_1'],
+  iro: ['iro_topic_1','iro_impact_1'],
   b1: ['legal_form','nace1','employees','turnover','business_desc','basis'],
   b3: ['scope1','scope2_loc'],
   b6: ['water_withdrawal','water_stress'],
@@ -2531,6 +2778,8 @@ function getPct(sec) {
 }
 const SECTIONS = [
   {id:'info',n:'Informazioni Relazione',ico:'📋',req:true},
+  {id:'stakeholder',n:'Stakeholder',ico:'👥',req:false},
+  {id:'iro',n:'IRO – Priorità ESG',ico:'⚖️',req:false},
   {id:'rischio',n:'Rischio Territoriale',ico:'🗺️',req:false},
   {id:'b1',n:'B1 – Criteri & Impresa',ico:'🏢',req:true},
   {id:'b2',n:'B2 – Pratiche & Politiche',ico:'🌿',req:true},
@@ -2566,6 +2815,7 @@ function updateBadges() {
 function renderStatus() {
   renderCFPdashboard();
   renderVSMEstatus();
+  runCoherenceCheck();
 }
 
 // ── A. Carbon Footprint Dashboard ─────────────────────────
@@ -2830,7 +3080,7 @@ function buildB2(restore=false) {
     // just restore values
     B2CATS.forEach((_,i) => {
       ['has','pub','obj'].forEach(t => { const el=document.getElementById('b2_'+t+'_'+i); if(el&&D['b2_'+t+'_'+i]) el.checked=true; });
-      ['desc','tgt','resp'].forEach(t => { const el=document.getElementById('b2_'+t+'_'+i); if(el&&D['b2_'+t+'_'+i]) el.value=D['b2_'+t+'_'+i]; });
+      ['desc','tgt','resp','fin','iro'].forEach(t => { const el=document.getElementById('b2_'+t+'_'+i); if(el&&D['b2_'+t+'_'+i]) el.value=D['b2_'+t+'_'+i]; });
     });
     return;
   }
@@ -2840,12 +3090,23 @@ function buildB2(restore=false) {
       <td><div class="cb-c"><input type="checkbox" id="b2_has_${i}" onchange="sv('b2_has_${i}',this.checked)"></div></td>
       <td><div class="cb-c"><input type="checkbox" id="b2_pub_${i}" onchange="sv('b2_pub_${i}',this.checked)"></div></td>
       <td><div class="cb-c"><input type="checkbox" id="b2_obj_${i}" onchange="sv('b2_obj_${i}',this.checked)"></div></td>
-      <td><textarea class="fi" id="b2_desc_${i}" style="min-height:40px;font-size:12px" placeholder="..." oninput="sv('b2_desc_${i}',this.value)"></textarea></td>
-      <td><textarea class="fi" id="b2_tgt_${i}" style="min-height:40px;font-size:12px" placeholder="..." oninput="sv('b2_tgt_${i}',this.value)"></textarea></td>
+      <td><select class="fi" id="b2_fin_${i}" style="font-size:11px;height:30px;margin-bottom:3px" onchange="sv('b2_fin_${i}',this.value);runCoherenceCheck()">
+        <option value="">– nessuna finalità –</option>
+        <option value="impact">⬇ Riduzione impatti</option>
+        <option value="risk">🛡 Mitigazione rischi</option>
+        <option value="opportunity">🚀 Opportunità</option>
+        <option value="compliance">📋 Compliance</option>
+        <option value="reputation">⭐ Reputazione</option>
+      </select>
+      <select class="fi" id="b2_iro_${i}" style="font-size:11px;height:30px" onchange="sv('b2_iro_${i}',this.value);runCoherenceCheck()">
+        <option value="">– IRO collegato –</option>
+      </select></td>
+      <td><textarea class="fi" id="b2_desc_${i}" style="min-height:40px;font-size:12px" placeholder="Es. monitoriamo consumi energetici mensili..." oninput="sv('b2_desc_${i}',this.value)"></textarea></td>
+      <td><textarea class="fi" id="b2_tgt_${i}" style="min-height:40px;font-size:12px" placeholder="Es. riduzione del 10% entro 12 mesi..." oninput="sv('b2_tgt_${i}',this.value)"></textarea></td>
       <td><textarea class="fi" id="b2_resp_${i}" style="min-height:40px;font-size:12px" placeholder="..." oninput="sv('b2_resp_${i}',this.value)"></textarea></td>`;
     tbody.appendChild(tr);
     ['has','pub','obj'].forEach(t => { if(D['b2_'+t+'_'+i]) document.getElementById('b2_'+t+'_'+i).checked=true; });
-    ['desc','tgt','resp'].forEach(t => { if(D['b2_'+t+'_'+i]) document.getElementById('b2_'+t+'_'+i).value=D['b2_'+t+'_'+i]; });
+    ['desc','tgt','resp','fin','iro'].forEach(t => { if(D['b2_'+t+'_'+i]) { const el=document.getElementById('b2_'+t+'_'+i); if(el) el.value=D['b2_'+t+'_'+i]; } });
   });
 }
 
@@ -5815,6 +6076,10 @@ Inizia direttamente con il contenuto (no titoli, no bullet points).`;
 // ── Enhance textareas — aggiunge widget ✨ tramite lista ID esplicita
 // (approccio per ID perché l'aggiunta di classe via attributo doppio non funziona)
 const AI_TEXTAREA_MAP = {
+  // ── Analisi di Contesto ESG ───────────────────────────
+  'f_ai_stk_comment': 'analisi degli stakeholder ESG identificati e temi ESG prioritari emersi',
+  'f_ai_iro_comment': 'sintesi della doppia materialità: impatti, rischi e opportunità ESG prioritari',
+  'f_ai_gov_comment': 'commento sul livello di governance ESG e piano di miglioramento aziendale',
   // ── Modulo Base B ─────────────────────────────────────
   'f_business_desc':  'descrizione sintetica del modello di business (attività, prodotti, mercati)',
   'f_circular_desc':  'principi di economia circolare adottati e gestione rifiuti',
@@ -6309,6 +6574,19 @@ ${opt('rpt_nota_met') ? `
 ` : ''}
 
 ${opt('rpt_b_sections') ? `
+
+${(aiTxts.stakeholder||aiTxts.iro||aiTxts.governance||D.ai_stk_comment||D.ai_iro_comment||D.ai_gov_comment) ? `
+<div class="r-section">
+  <div class="r-sec-hdr"><span class="r-ref">CONTESTO</span>Analisi di Contesto ESG — Stakeholder · IRO · Governance</div>
+  ${(aiTxts.stakeholder||D.ai_stk_comment) ? `<div class="r-subsec">👥 Analisi degli Stakeholder</div>
+  <div class="r-text" style="color:#1b3a2d;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788;margin-bottom:8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact">${aiTxts.stakeholder||D.ai_stk_comment}</div>` : ''}
+  ${(aiTxts.iro||D.ai_iro_comment) ? `<div class="r-subsec">⚖️ Impatti, Rischi e Opportunità (IRO) — Doppia Materialità</div>
+  <div class="r-text" style="color:#1b3a2d;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788;margin-bottom:8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact">${aiTxts.iro||D.ai_iro_comment}</div>` : ''}
+  ${(aiTxts.governance||D.ai_gov_comment) ? `<div class="r-subsec">🎯 Governance ESG — Indirizzo Strategico</div>
+  <div class="r-text" style="color:#1b3a2d;padding:8pt 10pt;background:#f0f9f4;border-radius:4pt;border-left:2pt solid #52b788;-webkit-print-color-adjust:exact;print-color-adjust:exact">${aiTxts.governance||D.ai_gov_comment}</div>` : ''}
+</div>
+` : ''}
+
 ${sec('B1 — Criteri per la Redazione e Informazioni Generali', '#B1 §§13-38', `
   ${row('Modulo selezionato', D.selectedModule==='B'?'Opzione B — Modulo Base + Onnicomprensivo':'Opzione A — Solo Modulo Base')}
   ${row('Denominazione impresa', R.entity)}
@@ -6912,7 +7190,45 @@ async function generateReportTexts() {
   const emp = R.employees !== '–' ? ', '+R.employees+' dipendenti' : '';
   const baseCtx = `${entity}${nace}${emp}, fatturato ${R.turnover} ${R.currency}`;
 
+  // Dati stakeholder e IRO per prompt contestuali
+  const stkRows = [];
+  for(let i=1;i<=stkCtr;i++){
+    const raw=D['stk_name_'+i]||''; const name=raw==='__custom__'?(D['stk_custom_'+i]||''):raw;
+    const rel=D['stk_rel_'+i]||''; const topics=D['stk_topics_'+i]||'';
+    if(name) stkRows.push(`${name} (rilevanza: ${rel||'n.d.'}, temi: ${topics||'n.d.'})`);
+  }
+  const iroRows = [];
+  for(let i=1;i<=iroCtr;i++){
+    const t=D['iro_topic_'+i]||''; const p=D['iro_priority_'+i]||'';
+    const imp=D['iro_impact_'+i]||''; const risk=D['iro_risk_'+i]||''; const opp=D['iro_opp_'+i]||'';
+    if(t) iroRows.push(`${t} (impatto: ${imp||'–'}, rischio: ${risk||'–'}, opportunità: ${opp||'–'}, priorità: ${p||'–'})`);
+  }
+  const govLevel = D.esg_governance_level || '';
+  const govAnswers = `ESG in strategia: ${D.gov_strategy?'sì':'no'} | Responsabile: ${D.gov_responsible?'sì':'no'} | CdA riceve report: ${D.gov_board?'sì':'no'} | KPI ESG: ${D.gov_kpi?'sì':'no'}`;
+
   const sections = [
+    {
+      key: 'stakeholder',
+      active: stkRows.length > 0,
+      prompt: `Sei un esperto redattore di report VSME. Scrivi UN paragrafo discorsivo (max 120 parole) in italiano per la sezione "Stakeholder" del Report di Sostenibilità di ${baseCtx}.
+Stakeholder: ${stkRows.join(' | ')}
+Il testo deve descrivere chi sono gli stakeholder, la loro rilevanza, i temi ESG emersi. Tono professionale, senza bullet points.`,
+    },
+    {
+      key: 'iro',
+      active: iroRows.length > 0,
+      prompt: `Sei un esperto redattore di report VSME. Scrivi UN paragrafo discorsivo (max 150 parole) in italiano per la sezione "Doppia Materialità" del Report di Sostenibilità di ${baseCtx}.
+IRO identificati: ${iroRows.join(' | ')}
+${govLevel ? 'Livello governance: '+govLevel : ''}
+Il testo deve spiegare la metodologia IRO, descrivere i temi ad alta priorità e come orientano la strategia. Tono professionale, senza bullet points.`,
+    },
+    {
+      key: 'governance',
+      active: !!(D.esg_governance_level),
+      prompt: `Sei un esperto redattore di report VSME. Scrivi UN paragrafo discorsivo (max 120 parole) in italiano per la sezione "Governance ESG" del Report di Sostenibilità di ${baseCtx}.
+Risposte: ${govAnswers} | Livello: ${govLevel||'base'}
+Il testo deve descrivere l'integrazione ESG nella governance, il ruolo del management, e i passi di miglioramento. Tono professionale, senza bullet points.`,
+    },
     {
       key: 'b1',
       prompt: `Scrivi UN paragrafo introduttivo (max 60 parole) per la sezione "Informazioni Generali" del Report VSME di ${baseCtx}. Presenta sinteticamente l'impresa, il settore di attività, la dimensione e la struttura. Tono professionale, discorsivo, senza bullet points.`,
@@ -7404,6 +7720,388 @@ function exportJSON() {
   const a=document.createElement('a'); a.href=url;
   a.download=`VSME_${(D.entity_name||'relazione').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.json`;
   a.click(); toast('Export JSON completato ✓', 'ok');
+}
+
+// ═══════════════════════════════════════════════════════════
+// STAKEHOLDER
+// ═══════════════════════════════════════════════════════════
+let stkCtr = 0;
+const STK_NAMES = ['Clienti','Fornitori','Dipendenti','Comunità locale','Banche / Investitori','Enti regolatori','Ambiente / NGO','Media'];
+
+function addStakeholderRow(init=false) {
+  const tbody = document.getElementById('stk-tbody');
+  if (!tbody) return;
+  const idx = ++stkCtr;
+  const tr = document.createElement('tr');
+  tr.id = 'stk-tr-'+idx;
+  tr.innerHTML = `
+    <td style="text-align:center;font-size:11px;color:var(--txt-l);font-family:'DM Mono',monospace">${idx}</td>
+    <td><select class="fi" id="stk_name_${idx}" style="min-width:130px" onchange="sv('stk_name_${idx}',this.value);toggleStkCustom(${idx});renderStakeholderSummary()">
+      <option value="">– Seleziona –</option>
+      ${STK_NAMES.map(n=>`<option value="${n}">${n}</option>`).join('')}
+      <option value="__custom__">✏️ Personalizzato...</option>
+    </select></td>
+    <td><input class="fi" id="stk_custom_${idx}" type="text" placeholder="Specifica..." style="min-width:110px;display:none" oninput="sv('stk_custom_${idx}',this.value);renderStakeholderSummary()"></td>
+    <td><select class="fi" id="stk_rel_${idx}" onchange="sv('stk_rel_${idx}',this.value);renderStakeholderSummary()">
+      <option value="">–</option>
+      <option value="Alta">🔴 Alta</option>
+      <option value="Media">🟡 Media</option>
+      <option value="Bassa">🟢 Bassa</option>
+    </select></td>
+    <td><input class="fi" id="stk_topics_${idx}" type="text" placeholder="es. clima, acqua, lavoro..." style="min-width:150px" oninput="sv('stk_topics_${idx}',this.value);renderStakeholderSummary()"></td>
+    <td><select class="fi" id="stk_freq_${idx}" onchange="sv('stk_freq_${idx}',this.value)">
+      <option value="">–</option>
+      <option value="No">Nessuno</option>
+      <option value="Occasionale">Occasionale</option>
+      <option value="Strutturato">Strutturato</option>
+    </select></td>
+    <td><button class="del" onclick="delStakeholderRow(${idx})">✕</button></td>`;
+  tbody.appendChild(tr);
+  if (D['stk_name_'+idx]) { const el=document.getElementById('stk_name_'+idx); if(el){el.value=D['stk_name_'+idx];toggleStkCustom(idx);} }
+  if (D['stk_custom_'+idx]) { const el=document.getElementById('stk_custom_'+idx); if(el) el.value=D['stk_custom_'+idx]; }
+  if (D['stk_rel_'+idx]) { const el=document.getElementById('stk_rel_'+idx); if(el) el.value=D['stk_rel_'+idx]; }
+  if (D['stk_topics_'+idx]) { const el=document.getElementById('stk_topics_'+idx); if(el) el.value=D['stk_topics_'+idx]; }
+  if (D['stk_freq_'+idx]) { const el=document.getElementById('stk_freq_'+idx); if(el) el.value=D['stk_freq_'+idx]; }
+  renderStakeholderSummary();
+}
+
+function toggleStkCustom(idx) {
+  const sel = document.getElementById('stk_name_'+idx);
+  const inp = document.getElementById('stk_custom_'+idx);
+  if (!sel || !inp) return;
+  inp.style.display = sel.value === '__custom__' ? '' : 'none';
+}
+
+function delStakeholderRow(idx) {
+  const tr = document.getElementById('stk-tr-'+idx);
+  if (tr) tr.remove();
+  ['name','rel','topics','freq','custom'].forEach(k => { delete D['stk_'+k+'_'+idx]; });
+  debounceSave(); renderStakeholderSummary();
+}
+
+function renderStakeholderSummary() {
+  const out = document.getElementById('stk-summary-out');
+  if (!out) return;
+  const rows = [];
+  for (let i = 1; i <= stkCtr; i++) {
+    const raw = D['stk_name_'+i] || '';
+    const name = raw === '__custom__' ? (D['stk_custom_'+i]||'Personalizzato') : raw;
+    const rel = D['stk_rel_'+i] || '';
+    const topics = D['stk_topics_'+i] || '';
+    if (!name) continue;
+    rows.push({name, rel, topics});
+  }
+  if (!rows.length) { out.innerHTML = '<p style="font-size:12px;color:var(--txt-l);font-style:italic">Nessuno stakeholder inserito.</p>'; return; }
+  const order = {Alta:3, Media:2, Bassa:1};
+  const top3 = [...rows].sort((a,b)=>(order[b.rel]||0)-(order[a.rel]||0)).slice(0,3);
+  const allTopics = rows.flatMap(r=>r.topics.split(/[,;\/]+/).map(t=>t.trim()).filter(Boolean));
+  const tc = {};
+  allTopics.forEach(t=>{ tc[t]=(tc[t]||0)+1; });
+  const topTopics = Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+  out.innerHTML = `<div class="stk-sum-ttl">🏆 Top stakeholder per rilevanza</div>
+    <div class="stk-sum-row">${top3.map(s=>`<span class="stk-chip">${s.name}${s.rel?' · '+s.rel:''}</span>`).join('')}</div>
+    ${topTopics.length?`<div class="stk-sum-ttl" style="margin-top:8px">🏷️ Temi ESG ricorrenti</div><div class="stk-sum-row">${topTopics.map(t=>`<span class="stk-topic-chip">${t}</span>`).join('')}</div>`:''}`;
+  upProg('stakeholder');
+}
+
+function restoreStakeholderRows() {
+  stkCtr = 0;
+  let max = 0;
+  Object.keys(D).forEach(k=>{ const m=k.match(/^stk_name_(\d+)$/); if(m) max=Math.max(max,+m[1]); });
+  const n = max > 0 ? max : 1;
+  for (let i=0;i<n;i++) addStakeholderRow(true);
+}
+
+// ═══════════════════════════════════════════════════════════
+// IRO — IMPATTI, RISCHI, OPPORTUNITÀ
+// ═══════════════════════════════════════════════════════════
+let iroCtr = 0;
+const IRO_TOPICS = ['Cambiamenti climatici','Inquinamento','Acque e risorse marine',
+  'Biodiversità ed ecosistemi','Uso efficiente risorse / economia circolare',
+  'Forza lavoro propria','Lavoratori nella catena del valore',
+  'Comunità locali','Consumatori e utilizzatori finali',
+  'Condotta delle imprese','Altro'];
+const LVL_ORDER = {Alto:3,Medio:2,Basso:1};
+
+function addIRORow(init=false) {
+  const tbody = document.getElementById('iro-tbody');
+  if (!tbody) return;
+  const idx = ++iroCtr;
+  const tr = document.createElement('tr');
+  tr.id = 'iro-tr-'+idx;
+  const lvlOpts = `<option value="">–</option><option value="Basso">🟢 Basso</option><option value="Medio">🟡 Medio</option><option value="Alto">🔴 Alto</option>`;
+  tr.innerHTML = `
+    <td style="text-align:center;font-size:11px;color:var(--txt-l);font-family:'DM Mono',monospace">${idx}</td>
+    <td><select class="fi" id="iro_topic_${idx}" style="min-width:180px" onchange="sv('iro_topic_${idx}',this.value);calcIROPriority(${idx});updateB2IRODropdowns()">
+      <option value="">– Seleziona tema –</option>
+      ${IRO_TOPICS.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select></td>
+    <td><select class="fi" id="iro_impact_${idx}" onchange="sv('iro_impact_${idx}',this.value);calcIROPriority(${idx})">${lvlOpts}</select></td>
+    <td><select class="fi" id="iro_risk_${idx}" onchange="sv('iro_risk_${idx}',this.value);calcIROPriority(${idx})">${lvlOpts}</select></td>
+    <td><select class="fi" id="iro_opp_${idx}" onchange="sv('iro_opp_${idx}',this.value);calcIROPriority(${idx})">${lvlOpts}</select></td>
+    <td><span class="iro-pri none" id="iro_pri_${idx}">–</span></td>
+    <td><button class="del" onclick="delIRORow(${idx})">✕</button></td>`;
+  tbody.appendChild(tr);
+  ['topic','impact','risk','opp'].forEach(k=>{
+    const el=document.getElementById('iro_'+k+'_'+idx);
+    if(el&&D['iro_'+k+'_'+idx]) el.value=D['iro_'+k+'_'+idx];
+  });
+  calcIROPriority(idx);
+  renderIROSummary();
+}
+
+function delIRORow(idx) {
+  const tr = document.getElementById('iro-tr-'+idx);
+  if (tr) tr.remove();
+  ['topic','impact','risk','opp','priority'].forEach(k=>{ delete D['iro_'+k+'_'+idx]; });
+  debounceSave(); renderIROSummary(); updateB2IRODropdowns();
+}
+
+function calcIROPriority(idx) {
+  const impact = D['iro_impact_'+idx]||'';
+  const risk   = D['iro_risk_'+idx]||'';
+  const opp    = D['iro_opp_'+idx]||'';
+  const vals   = [impact,risk,opp].filter(Boolean);
+  if (!vals.length) {
+    sv('iro_priority_'+idx,'');
+    const el=document.getElementById('iro_pri_'+idx);
+    if(el){el.textContent='–';el.className='iro-pri none';}
+    return;
+  }
+  const maxLevel = vals.reduce((acc,v)=>(LVL_ORDER[v]||0)>(LVL_ORDER[acc]||0)?v:acc, vals[0]);
+  sv('iro_priority_'+idx, maxLevel);
+  const el = document.getElementById('iro_pri_'+idx);
+  if (el) {
+    const cls = maxLevel==='Alto'?'high':maxLevel==='Medio'?'medium':'low';
+    el.textContent = maxLevel; el.className = 'iro-pri '+cls;
+  }
+  renderIROSummary();
+}
+
+function renderIROSummary() {
+  const out = document.getElementById('iro-summary-out');
+  if (!out) return;
+  const rows=[];
+  for(let i=1;i<=iroCtr;i++){
+    const topic=D['iro_topic_'+i]||'';
+    const priority=D['iro_priority_'+i]||'';
+    if(!topic) continue;
+    rows.push({topic,priority});
+  }
+  const high=rows.filter(r=>r.priority==='Alto');
+  const med=rows.filter(r=>r.priority==='Medio');
+  out.innerHTML=`<div class="iro-sum-item"><div class="iro-sum-lbl">Temi totali</div><div class="iro-sum-val">${rows.length||'–'}</div></div>
+    <div class="iro-sum-item"><div class="iro-sum-lbl">Alta priorità</div><div class="iro-sum-val" style="color:#f87171">${high.length||'–'}</div></div>
+    <div class="iro-sum-item"><div class="iro-sum-lbl">Media priorità</div><div class="iro-sum-val" style="color:#fbbf24">${med.length||'–'}</div></div>
+    ${high.length?`<div class="iro-sum-item"><div class="iro-sum-lbl">Temi critici</div><div class="iro-sum-val" style="font-size:11px;line-height:1.4">${high.map(r=>r.topic.slice(0,22)).join(' · ')}</div></div>`:''}`;
+  upProg('iro');
+  runCoherenceCheck();
+}
+
+function updateB2IRODropdowns() {
+  for(let i=0;i<B2CATS.length;i++){
+    const el=document.getElementById('b2_iro_'+i);
+    if(!el) continue;
+    const cur=el.value;
+    const opts=['<option value="">– IRO collegato –</option>'];
+    for(let k=1;k<=iroCtr;k++){
+      const t=D['iro_topic_'+k]||'';
+      const p=D['iro_priority_'+k]||'';
+      if(t) opts.push(`<option value="${t}">${t}${p?' ['+p+']':''}</option>`);
+    }
+    el.innerHTML=opts.join('');
+    if(cur) el.value=cur;
+  }
+}
+
+function restoreIRORows() {
+  iroCtr = 0;
+  let max=0;
+  Object.keys(D).forEach(k=>{ const m=k.match(/^iro_topic_(\d+)$/); if(m) max=Math.max(max,+m[1]); });
+  const n = max>0?max:1;
+  for(let i=0;i<n;i++) addIRORow(true);
+  setTimeout(()=>updateB2IRODropdowns(),100);
+}
+
+// ═══════════════════════════════════════════════════════════
+// GOVERNANCE MATURITY
+// ═══════════════════════════════════════════════════════════
+function calcGovernanceMaturity() {
+  const keys = ['gov_strategy','gov_responsible','gov_board','gov_kpi'];
+  const count = keys.filter(k=>D[k]===true||D[k]==='true'||D[k]===1||D[k]==='1').length;
+  let level,cls,ico,desc;
+  if(count===4){level='Avanzato';cls='avanzato';ico='🏆';desc='Governance ESG pienamente integrata: strategia, responsabilità, reporting e KPI allineati. Pronti per la rendicontazione avanzata.';}
+  else if(count>=2){level='Intermedio';cls='intermedio';ico='📈';desc='Governance in sviluppo. Consolida le aree ancora aperte (responsabile ESG, KPI) per raggiungere il livello avanzato.';}
+  else{level='Base';cls='base';ico='🔎';desc='Governance ESG in fase iniziale. Definire responsabilità, strategia e KPI è il primo passo concreto.';}
+  sv('esg_governance_level',level.toLowerCase());
+  const el=document.getElementById('gov-maturity-out');
+  if(el) el.innerHTML=`<div class="gov-maturity ${cls}"><div class="gov-maturity-ico">${ico}</div><div class="gov-maturity-body"><h4>Livello Governance ESG: ${level}</h4><p>${desc}</p></div></div>`;
+  upProg('b1');
+}
+
+// ═══════════════════════════════════════════════════════════
+// COHERENCE CHECK
+// ═══════════════════════════════════════════════════════════
+function runCoherenceCheck() {
+  const out = document.getElementById('coh-out');
+  if (!out) return;
+  const alerts=[];
+
+  // IRO ad alta priorità senza collegamento in B2
+  const highIROs=[];
+  for(let i=1;i<=iroCtr;i++){
+    if(D['iro_priority_'+i]==='Alto'&&D['iro_topic_'+i]) highIROs.push(D['iro_topic_'+i]);
+  }
+  const b2Links=[];
+  for(let i=0;i<B2CATS.length;i++){ if(D['b2_iro_'+i]) b2Links.push(D['b2_iro_'+i]); }
+  highIROs.forEach(topic=>{
+    if(!b2Links.includes(topic))
+      alerts.push({type:'err',ico:'🔴',title:'IRO ad alta priorità senza iniziativa collegata',msg:`Il tema "${topic}" ha priorità ALTA ma nessuna pratica in B2 è collegata. Aggiungi un'azione e seleziona questo IRO nella colonna "Collegato a IRO" di B2.`});
+  });
+
+  // Tutte le finalità = compliance
+  const fins=[];
+  for(let i=0;i<B2CATS.length;i++){ if(D['b2_has_'+i]&&D['b2_fin_'+i]) fins.push(D['b2_fin_'+i]); }
+  if(fins.length>=3&&fins.every(f=>f==='compliance'))
+    alerts.push({type:'warn',ico:'⚠️',title:'Maturità ESG bassa — solo compliance',msg:'Tutte le iniziative hanno finalità "Compliance". Aggiungi azioni orientate alla riduzione di impatti o allo sviluppo di opportunità per evitare il rischio di greenwashing.'});
+
+  // Nessun responsabile ESG
+  if((D['gov_responsible']===false||D['gov_responsible']==='false'||D['gov_responsible']===0)&&D['esg_governance_level'])
+    alerts.push({type:'warn',ico:'⚠️',title:'Nessun responsabile ESG nominato',msg:'Non risulta un responsabile o comitato ESG. È un prerequisito fondamentale per la credibilità del report e per la governance VSME.'});
+
+  // Stakeholder senza IRO
+  const stkCount=Array.from({length:stkCtr},(_,i)=>D['stk_name_'+(i+1)]).filter(Boolean).length;
+  const iroCount=Array.from({length:iroCtr},(_,i)=>D['iro_topic_'+(i+1)]).filter(Boolean).length;
+  if(stkCount>0&&iroCount===0)
+    alerts.push({type:'warn',ico:'💡',title:'Stakeholder identificati ma nessun IRO compilato',msg:'Hai mappato gli stakeholder ma non hai ancora definito gli IRO. Gli stakeholder devono guidare la definizione delle priorità ESG nel modulo precedente.'});
+
+  // Obiettivo sì ma campo vuoto
+  for(let i=0;i<B2CATS.length;i++){
+    if(D['b2_obj_'+i]&&!(D['b2_tgt_'+i]||'').trim()){
+      alerts.push({type:'warn',ico:'📝',title:`B2 – ${B2CATS[i]}: obiettivo dichiarato ma non descritto`,msg:'Hai indicato "Obiettivi = SÌ" ma il campo obiettivi specifici è vuoto. Compilalo per rendere il report difendibile e coerente.'});
+      break;
+    }
+  }
+
+  if(!alerts.length){
+    out.innerHTML='<div class="coh-alert ok"><span class="coh-alert-ico">✅</span><div class="coh-alert-body"><strong>Coerenza ESG verificata</strong>Nessuna anomalia tra stakeholder, IRO e iniziative. Il report è coerente.</div></div>';
+    return;
+  }
+  out.innerHTML=alerts.map(a=>`<div class="coh-alert ${a.type}"><span class="coh-alert-ico">${a.ico}</span><div class="coh-alert-body"><strong>${a.title}</strong>${a.msg}</div></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// AI DA DATI — genera testo narrativo dai dati inseriti
+// ═══════════════════════════════════════════════════════════
+function buildContextPrompt(section) {
+  const entity = D.entity_name || 'l\'impresa';
+  const nace   = D.nace1 ? ' (settore '+D.nace1+')' : '';
+  const baseCtx = entity+nace+(D.employees?', '+D.employees+' dip.':'');
+
+  if (section === 'stakeholder') {
+    const rows=[];
+    for(let i=1;i<=stkCtr;i++){
+      const raw=D['stk_name_'+i]||''; const name=raw==='__custom__'?(D['stk_custom_'+i]||''):raw;
+      const rel=D['stk_rel_'+i]||''; const topics=D['stk_topics_'+i]||''; const freq=D['stk_freq_'+i]||'';
+      if(name) rows.push(`${name} (rilevanza: ${rel||'n.d.'}, temi: ${topics||'n.d.'}, dialogo: ${freq||'n.d.'})`);
+    }
+    if(!rows.length) return null;
+    return `Sei un esperto redattore di report VSME. Scrivi UN paragrafo discorsivo (max 120 parole) in italiano per la sezione Stakeholder del Report di Sostenibilità di ${baseCtx}.
+Stakeholder: ${rows.join(' | ')}
+Descrivi il perimetro degli stakeholder, la rilevanza dei principali interlocutori, i temi ESG emersi. Tono professionale, senza bullet points.`;
+  }
+
+  if (section === 'iro') {
+    const rows=[];
+    for(let i=1;i<=iroCtr;i++){
+      const t=D['iro_topic_'+i]||''; if(!t) continue;
+      rows.push(`${t} (impatto: ${D['iro_impact_'+i]||'–'}, rischio: ${D['iro_risk_'+i]||'–'}, opportunità: ${D['iro_opp_'+i]||'–'}, priorità: ${D['iro_priority_'+i]||'–'})`);
+    }
+    if(!rows.length) return null;
+    return `Sei un esperto redattore di report VSME. Scrivi UN paragrafo discorsivo (max 150 parole) in italiano per la sezione Doppia Materialità del Report di Sostenibilità di ${baseCtx}.
+IRO identificati: ${rows.join(' | ')}
+${D.esg_governance_level?'Livello governance: '+D.esg_governance_level:''}
+Spiega la metodologia IRO adottata, i temi ad alta priorità e come orientano la strategia ESG. Tono professionale, senza bullet points.`;
+  }
+
+  if (section === 'governance') {
+    const level = D.esg_governance_level || 'base';
+    const answers = `ESG in strategia: ${D.gov_strategy?'sì':'no'} | Responsabile ESG: ${D.gov_responsible?'sì':'no'} | CdA riceve report: ${D.gov_board?'sì':'no'} | KPI ESG definiti: ${D.gov_kpi?'sì':'no'}`;
+    return `Sei un esperto redattore di report VSME. Scrivi UN paragrafo discorsivo (max 120 parole) in italiano per la sezione Governance ESG del Report di Sostenibilità di ${baseCtx}.
+${answers} | Livello: ${level}
+Descrivi l'integrazione ESG nella governance, il ruolo del management nella supervisione, i passi di miglioramento. Tono professionale, senza bullet points.`;
+  }
+
+  return null;
+}
+
+async function runAIFromData(fieldId, section) {
+  if(!AI.key||!AI.ready){ openAISettings(); toast('Configura prima la AI key → clicca 🤖 AI in alto', 'err'); return; }
+  const taEl  = document.getElementById(fieldId);
+  const btnId = 'ai-btn-'+section+'-auto';
+  const btnEl = document.getElementById(btnId);
+  const labels = {stakeholder:'⚡ Genera da dati stakeholder', iro:'⚡ Genera da dati IRO', governance:'⚡ Genera da dati governance'};
+
+  const prompt = buildContextPrompt(section);
+  if(!prompt){ toast('Inserisci prima i dati nel modulo '+section, 'err'); return; }
+
+  if(btnEl){btnEl.disabled=true; btnEl.innerHTML='<span class="ai-spin"></span> Genera...';}
+  try {
+    const result = await callAI(prompt, 'testo narrativo ESG '+section, AI.length==='long'?450:240);
+    if(taEl){
+      taEl.value=result;
+      const key=fieldId.replace('f_',''); sv(key,result);
+      taEl.style.borderColor='var(--ai-purple)'; taEl.style.background='var(--ai-pale)';
+      setTimeout(()=>{taEl.style.borderColor='';taEl.style.background='';},1200);
+    }
+    toast('Testo '+section+' generato ✓','ok');
+    renderAIInsights();
+  } catch(err){
+    toast('Errore AI: '+err.message.slice(0,50),'err');
+  } finally {
+    if(btnEl){btnEl.disabled=false; btnEl.innerHTML=labels[section]||'⚡ Genera';}
+  }
+}
+
+async function generateAllContextAI() {
+  if(!AI.key||!AI.ready){ openAISettings(); return; }
+  const btn=document.getElementById('ai-ctx-btn');
+  const st=document.getElementById('ai-ctx-status');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="ai-spin"></span> Generazione...';}
+  const sections=['stakeholder','iro','governance'];
+  const fieldMap={stakeholder:'f_ai_stk_comment',iro:'f_ai_iro_comment',governance:'f_ai_gov_comment'};
+  let done=0;
+  for(const s of sections){
+    if(st) st.textContent=s+'...';
+    const prompt=buildContextPrompt(s);
+    if(!prompt) continue;
+    try{
+      const result=await callAI(prompt,'testo narrativo ESG '+s,AI.length==='long'?450:240);
+      const fieldId=fieldMap[s];
+      const taEl=document.getElementById(fieldId);
+      if(taEl){taEl.value=result;}
+      const key=fieldId.replace('f_',''); sv(key,result);
+      done++;
+    } catch(e){ console.warn('AI context error',s,e); }
+  }
+  if(btn){btn.disabled=false;btn.innerHTML='✨ Genera tutti i testi di contesto ESG';}
+  if(st) st.textContent=done>0?'✅ '+done+' testi generati':'⚠ Aggiungi prima Stakeholder e IRO';
+  renderAIInsights();
+  toast('AI Insights ESG generati ✓','ok');
+}
+
+function renderAIInsights() {
+  const out=document.getElementById('ai-insights-out');
+  if(!out) return;
+  const stk=D.ai_stk_comment||'';
+  const iro=D.ai_iro_comment||'';
+  const gov=D.ai_gov_comment||'';
+  if(!stk&&!iro&&!gov){
+    out.innerHTML='<p style="font-size:12px;color:var(--txt-l);font-style:italic">Nessun testo generato. Vai nelle sezioni Stakeholder, IRO e B1 Governance e usa il pulsante ⚡ Genera, oppure clicca "Genera tutti" qui sotto.</p>';
+    return;
+  }
+  const block=(ico,ttl,txt)=>txt?`<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">${ico} ${ttl}</div><div style="font-size:12px;color:#1b3a2d;line-height:1.7;padding:10px 12px;background:#f0f9f4;border-radius:var(--rx);border-left:3px solid #52b788">${txt}</div></div>`:'' ;
+  out.innerHTML=block('👥','Stakeholder',stk)+block('⚖️','IRO — Doppia Materialità',iro)+block('🎯','Governance ESG',gov);
 }
 
 // ═══ TOAST ═══
